@@ -11,14 +11,24 @@ export default function Search() {
   const [results, setResults] = useState<Song[]>([]);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [searched, setSearched] = useState(false);
 
   async function search(e: React.FormEvent) {
     e.preventDefault();
-    setMsg("Searching...");
-    const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
-    const data = await res.json();
-    setResults(data.results ?? []);
-    setMsg(res.ok ? "" : "Search failed");
+    setBusy(true);
+    setMsg("");
+    try {
+      const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      setResults(data.results ?? []);
+      if (!res.ok) setMsg("Search failed. Please try again.");
+    } catch {
+      setResults([]);
+      setMsg("Search failed. Please try again.");
+    }
+    setBusy(false);
+    setSearched(true);
   }
 
   async function post(song: Song) {
@@ -35,25 +45,31 @@ export default function Search() {
   return (
     <div>
       <h1>Search</h1>
-      <form onSubmit={search}>
+      <form onSubmit={search} className="row">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Song or artist" required />
-        <button>Search</button>
+        <button disabled={busy}>{busy ? "Searching..." : "Search"}</button>
       </form>
-      <p>{msg}</p>
-      <ul>
+      {msg && <p className="error">{msg}</p>}
+      {searched && !msg && results.length === 0 && <div className="empty">No results. Try another search.</div>}
+      <ul className="list" style={{ marginTop: "1rem" }}>
         {results.map((s) => (
-          <li key={s.id}>
+          <li key={s.id} className="item">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={s.art_url} alt="" width={56} height={56} />
-            <span>{s.title} - {s.artist}</span>
-            <audio controls preload="none" src={s.preview_url} />
-            <input
-              maxLength={280}
-              placeholder="Note (optional)"
-              value={notes[s.id] ?? ""}
-              onChange={(e) => setNotes({ ...notes, [s.id]: e.target.value })}
-            />
-            <button onClick={() => post(s)}>Post Story</button>
+            <div>
+              <div className="title">{s.title}</div>
+              <div className="sub">{s.artist}</div>
+            </div>
+            <div className="extra">
+              <audio controls preload="none" src={s.preview_url} />
+              <input
+                maxLength={280}
+                placeholder="Note (optional)"
+                value={notes[s.id] ?? ""}
+                onChange={(e) => setNotes({ ...notes, [s.id]: e.target.value })}
+              />
+              <button onClick={() => post(s)}>Post Story</button>
+            </div>
           </li>
         ))}
       </ul>
