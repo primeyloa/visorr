@@ -19,20 +19,37 @@ export default async function MonsterPage({ params }: Props) {
 
   return (
     <div>
-      <h1>{m.name}</h1>
-      <p><strong>{m.a}</strong> x <strong>{m.b}</strong></p>
-      <p style={{ fontSize: "3rem", margin: 0 }}>{m.score}<small>/100</small></p>
-      <p>{m.shared} shared song{m.shared === 1 ? "" : "s"}</p>
+      <section className="monster">
+        <p className="users">{m.a} x {m.b}</p>
+        <h1>{m.name}</h1>
+        <div className="score">{m.score}<small>/100</small></div>
+        <p className="muted">{m.shared} shared song{m.shared === 1 ? "" : "s"}</p>
+        <div className="strip">
+          {m.mix.filter((t) => t.art_url).slice(0, 6).map((t) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={t.id} src={t.art_url!} alt="" />
+          ))}
+        </div>
+      </section>
       <h2>Stitched mix</h2>
-      <ol>
+      <ol className="list">
         {m.mix.map((t) => (
-          <li key={t.id}>
-            {t.art_url && (
+          <li key={t.id} className="item">
+            {t.art_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={t.art_url} alt="" width={56} height={56} />
+            ) : (
+              <span />
             )}
-            <span>{t.title} - {t.artist}</span>
-            {t.preview_url && <audio controls preload="none" src={t.preview_url} />}
+            <div>
+              <div className="title">{t.title}</div>
+              <div className="sub">{t.artist}</div>
+            </div>
+            {t.preview_url && (
+              <div className="extra">
+                <audio controls preload="none" src={t.preview_url} />
+              </div>
+            )}
           </li>
         ))}
       </ol>

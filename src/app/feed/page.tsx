@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +13,14 @@ type Row = {
 export default async function Feed() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return <p>Please <a href="/login">log in</a> to see stories.</p>;
+  if (!user) {
+    return (
+      <div className="empty">
+        <p>Log in to see stories.</p>
+        <Link href="/login" className="btn">Log in</Link>
+      </div>
+    );
+  }
 
   const { data, error } = await supabase
     .from("stories")
@@ -20,25 +28,43 @@ export default async function Feed() {
     .order("created_at", { ascending: false })
     .limit(50)
     .overrideTypes<Row[], { merge: false }>();
-  if (error) return <p>Could not load feed: {error.message}</p>;
+  if (error) {
+    console.error("feed load failed", error);
+    return <div className="error">Could not load the feed. Please try again.</div>;
+  }
 
   return (
     <div>
       <h1>Feed</h1>
-      {data.length === 0 && <p>No stories yet. Search a song and post one.</p>}
-      <ul>
-        {data.map((s) => (
-          <li key={s.id}>
-            {s.songs?.art_url && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={s.songs.art_url} alt="" width={56} height={56} />
-            )}
-            <span>{s.songs?.title} - {s.songs?.artist}</span>
-            {s.songs?.preview_url && <audio controls preload="none" src={s.songs.preview_url} />}
-            {s.note && <em>{s.note}</em>}
-          </li>
-        ))}
-      </ul>
+      {data.length === 0 ? (
+        <div className="empty">
+          <p>No stories yet.</p>
+          <Link href="/search" className="btn">Search a song and post one</Link>
+        </div>
+      ) : (
+        <ul className="list">
+          {data.map((s) => (
+            <li key={s.id} className="item">
+              {s.songs?.art_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={s.songs.art_url} alt="" width={56} height={56} />
+              ) : (
+                <span />
+              )}
+              <div>
+                <div className="title">{s.songs?.title}</div>
+                <div className="sub">{s.songs?.artist}</div>
+              </div>
+              {(s.songs?.preview_url || s.note) && (
+                <div className="extra">
+                  {s.note && <p className="note">{s.note}</p>}
+                  {s.songs?.preview_url && <audio controls preload="none" src={s.songs.preview_url} />}
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
