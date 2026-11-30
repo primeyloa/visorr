@@ -1,0 +1,8 @@
+body { font-family: system-ui, sans-serif; margin: 0; background: #111; color: #eee; }
+nav { display: flex; gap: 1rem; padding: 1rem; border-bottom: 1px solid #333; }
+main { max-width: 640px; margin: 0 auto; padding: 1rem; }
+a { color: #9cf; }
+input, button { padding: .5rem; font: inherit; }
+ul { list-style: none; padding: 0; }
+li { display: flex; gap: .75rem; align-items: center; margin: 1rem 0; flex-wrap: wrap; }
+img { border-radius: 4px; }
