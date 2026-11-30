@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { deezerGenre } from "@/lib/genre-lab/deezer-genre";
 
 export async function POST(request: NextRequest) {
   const supabase = await createClient();
@@ -10,6 +11,7 @@ export async function POST(request: NextRequest) {
   if (!song?.id || !song.title || !song.artist) {
     return NextResponse.json({ error: "Bad song" }, { status: 400 });
   }
+  const genre = await deezerGenre(String(song.id)); // server-side; null if Deezer fails
   const { error: songError } = await supabase.from("songs").upsert(
     {
       id: String(song.id),
@@ -18,6 +20,7 @@ export async function POST(request: NextRequest) {
       album: song.album ?? null,
       art_url: song.art_url ?? null,
       preview_url: song.preview_url ?? null,
+      genre,
     },
     { onConflict: "id", ignoreDuplicates: true },
   );
