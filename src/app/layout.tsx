@@ -12,6 +12,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <strong>Visorr</strong>
           <Link href="/feed">Feed</Link>
           <Link href="/search">Search</Link>
+          <Link href="/monster">Monster</Link>
           <Link href="/login">Login</Link>
         </nav>
         <main>{children}</main>
