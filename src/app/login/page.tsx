@@ -1,0 +1,28 @@
+"use client";
+
+import { useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+
+export default function Login() {
+  const [email, setEmail] = useState("");
+  const [msg, setMsg] = useState("");
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setMsg("Sending...");
+    const { error } = await createClient().auth.signInWithOtp({
+      email,
+      options: { emailRedirectTo: `${location.origin}/auth/callback` },
+    });
+    setMsg(error ? error.message : "Check your email for the link.");
+  }
+
+  return (
+    <form onSubmit={submit}>
+      <h1>Login</h1>
+      <input type="email" required placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+      <button>Send magic link</button>
+      <p>{msg}</p>
+    </form>
+  );
+}
