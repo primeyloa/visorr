@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function Image({ params }: { params: Promise<{ a: string; b: string }> }) {
   const a = decodeURIComponent((await params).a);
   const b = decodeURIComponent((await params).b);
-  const m = await loadMonster(a, b).catch(() => null);
+  const m = await loadMonster(a, b).catch(() => null); // errors already logged; fall back to the generic card
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", background: "linear-gradient(135deg,#2b0a4a,#0a2a4a)", color: "#fff", fontFamily: "sans-serif" }}>

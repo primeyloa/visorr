@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function MonsterPage({ params }: Props) {
   const a = decodeURIComponent((await params).a);
   const b = decodeURIComponent((await params).b);
-  const m = await loadMonster(a, b).catch(() => null);
+  const m = await loadMonster(a, b); // throws on DB errors -> 500; null only when no songs
   if (!m) notFound();
 
   return (

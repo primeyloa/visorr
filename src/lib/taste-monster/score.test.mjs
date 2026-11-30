@@ -22,3 +22,12 @@ test("mix: shared first, alternating, max 10", () => {
   assert.deepEqual(m, ["2", "1", "5", "3", "6"]);
 });
 test("monster name", () => assert.equal(monsterName(A, [t("9", "D", "Drill")], 50), "Afrobeats-Drill Chimera"));
+test("both empty scores 0", () => assert.equal(tasteScore([], []), 0));
+test("one empty scores 0, both orders", () => {
+  assert.equal(tasteScore(A, []), 0);
+  assert.equal(tasteScore([], A), 0);
+});
+test("artist and genre case/spaces are ignored", () =>
+  assert.equal(tasteScore([t("1", "Burna Boy", "Afrobeats")], [t("1", "  BURNA BOY ", "afrobeats")]), 100));
+test("monster name does not repeat a genre in another case", () =>
+  assert.equal(monsterName([t("1", "X", "Pop")], [t("2", "Y", "pop")], 10), "Pop Gremlin"));

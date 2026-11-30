@@ -13,7 +13,10 @@ type Row = { song_id: string; title: string; artist: string; art_url: string | n
 
 async function songsOf(username: string): Promise<MixTrack[]> {
   const { data, error } = await anon().rpc("taste_monster_songs", { p_username: username });
-  if (error) throw new Error(error.message);
+  if (error) {
+    console.error("taste_monster_songs failed", username, error);
+    throw new Error(error.message);
+  }
   return ((data ?? []) as Row[]).map((r) => ({
     id: r.song_id, title: r.title, artist: r.artist, genre: r.genre, art_url: r.art_url, preview_url: r.preview_url,
   }));

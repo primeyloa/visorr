@@ -28,6 +28,6 @@ export function monsterName(a: Track[], b: Track[], score: number): string {
   const ga = pick(a);
   const gb = pick(b);
   const creature = score >= 60 ? "Behemoth" : score >= 30 ? "Chimera" : "Gremlin";
-  const parts = [...new Set([ga, gb].filter((x): x is string => !!x))];
+  const parts = [ga, gb].filter((x, i, all): x is string => !!x && all.findIndex((y) => y?.trim().toLowerCase() === x.trim().toLowerCase()) === i);
   return `${parts.length ? parts.join("-") : "Mystery"} ${creature}`;
 }
