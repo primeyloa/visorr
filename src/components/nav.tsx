@@ -15,12 +15,14 @@ export default async function Nav() {
         </svg>
         Visorr
       </Link>
-      <Link href="/feed">Feed</Link>
-      <Link href="/search">{signedIn ? "Post" : "Search"}</Link>
-      <Link href="/hum">Hum</Link>
-      <Link href="/monster">Monster</Link>
-      <Link href="/genre/lab">Genre Lab</Link>
-      <NavMoreSlot />
+      <div className="nav-links">
+        <Link href="/feed">Feed</Link>
+        <Link href="/search">{signedIn ? "Post" : "Search"}</Link>
+        <Link href="/hum">Hum</Link>
+        <Link href="/monster">Monster</Link>
+        <Link href="/genre/lab">Genre Lab</Link>
+        <NavMoreSlot />
+      </div>
       <NavBellSlot />
       {me.state === "ready" && (
         <Link href={`/u/${me.username}`} className="avatar-link" aria-label={`Your profile, ${me.username}`}>
