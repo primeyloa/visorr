@@ -1,13 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { deezerGenre } from "@/lib/genre-lab/deezer-genre";
+import { parseDay } from "@/lib/charts/trend";
 
 export async function POST(request: NextRequest) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
 
-  const { song, note, memo_path } = await request.json();
+  const { song, note, memo_path, prompt_day } = await request.json();
   if (!song?.id || !song.title || !song.artist) {
     return NextResponse.json({ error: "Bad song" }, { status: 400 });
   }
@@ -18,6 +19,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Bad memo" }, { status: 400 });
     }
     memoPath = memo_path;
+  }
+  // Optional: this Story answers a daily prompt. Absent means a normal Story (unchanged path).
+  let promptDay: string | null = null;
+  if (prompt_day != null) {
+    promptDay = parseDay(prompt_day);
+    if (!promptDay || promptDay > new Date().toISOString().slice(0, 10)) {
+      return NextResponse.json({ error: "Bad prompt" }, { status: 400 });
+    }
   }
   const genre = await deezerGenre(String(song.id)); // server-side; null if Deezer fails
   const { error: songError } = await supabase.from("songs").upsert(
@@ -39,7 +48,9 @@ export async function POST(request: NextRequest) {
     song_id: String(song.id),
     note: note ? String(note).slice(0, 280) : null,
     memo_path: memoPath,
+    ...(promptDay ? { prompt_day: promptDay } : {}),
   });
+  if (error?.code === "23503" && promptDay) return NextResponse.json({ error: "That prompt is not available" }, { status: 400 });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ ok: true });
 }

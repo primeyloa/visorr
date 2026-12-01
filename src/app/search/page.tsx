@@ -1,12 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { parseDay } from "@/lib/charts/trend";
 
 type Song = { id: string; title: string; artist: string; album: string; art_url: string; preview_url: string };
 
 export default function Search() {
+  return (
+    <Suspense>
+      <SearchInner />
+    </Suspense>
+  );
+}
+
+function SearchInner() {
   const router = useRouter();
+  const promptDay = parseDay(useSearchParams().get("prompt"));
   const [q, setQ] = useState("");
   const [results, setResults] = useState<Song[]>([]);
   const [notes, setNotes] = useState<Record<string, string>>({});
@@ -35,16 +47,17 @@ export default function Search() {
     const res = await fetch("/api/stories", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ song, note: notes[song.id] }),
+      body: JSON.stringify({ song, note: notes[song.id], ...(promptDay ? { prompt_day: promptDay } : {}) }),
     });
     if (res.status === 401) return router.push("/login");
     if (!res.ok) return setMsg((await res.json()).error ?? "Post failed");
-    router.push("/feed");
+    router.push(promptDay ? "/prompt" : "/feed");
   }
 
   return (
     <div>
       <h1>Search</h1>
+      {promptDay && <p className="muted">Answering today&apos;s prompt. Pick a song to post. <Link href="/prompt">See the prompt</Link></p>}
       <form onSubmit={search} className="row">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Song or artist" required />
         <button disabled={busy}>{busy ? "Searching..." : "Search"}</button>

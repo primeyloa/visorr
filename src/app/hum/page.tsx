@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { parseDay } from "@/lib/charts/trend";
 import { createClient } from "@/lib/supabase/client";
 
 type Candidate = { title: string; artist: string; score: number };
@@ -14,7 +17,16 @@ function pickMime() {
 }
 
 export default function Hum() {
+  return (
+    <Suspense>
+      <HumInner />
+    </Suspense>
+  );
+}
+
+function HumInner() {
   const router = useRouter();
+  const promptDay = parseDay(useSearchParams().get("prompt"));
   const [left, setLeft] = useState(MAX_SECONDS);
   const [recording, setRecording] = useState(false);
   const [blob, setBlob] = useState<Blob | null>(null);
@@ -138,11 +150,11 @@ export default function Hum() {
       const res = await fetch("/api/stories", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ song, note, memo_path }),
+        body: JSON.stringify({ song, note, memo_path, ...(promptDay ? { prompt_day: promptDay } : {}) }),
       });
       if (res.status === 401) return router.push("/login");
       if (!res.ok) { setMsg((await res.json()).error ?? "Post failed"); setBusy(false); return; }
-      router.push("/feed");
+      router.push(promptDay ? "/prompt" : "/feed");
     } catch {
       setMsg("Post failed. Please try again.");
       setBusy(false);
@@ -152,6 +164,7 @@ export default function Hum() {
   return (
     <div>
       <h1>Hum Graft</h1>
+      {promptDay && <p className="muted">Answering today&apos;s prompt. Hum it, then post. <Link href="/prompt">See the prompt</Link></p>}
       <p className="muted">Hum or sing up to {MAX_SECONDS} seconds. We find the song. Your voice gets grafted onto the Story.</p>
 
       <div className="rec">

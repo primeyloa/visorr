@@ -1,0 +1,7 @@
+.card { margin: 1.25rem 0; padding: 1.1rem 1rem; border-radius: 16px; border: 1px solid var(--line); background: linear-gradient(160deg, #3a1a5c, #101a3a); text-align: left; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.label { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); font-weight: 700; }
+.flame { color: #fb923c; font-weight: 800; }
+.text { font-size: 1.4rem; font-weight: 700; margin: .4rem 0 .9rem; line-height: 1.25; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .6rem; }
+.more { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); }
