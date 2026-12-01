@@ -28,6 +28,7 @@ export default async function ProfileActions({ username }: { username: string })
     <div style={{ width: "100%" }}>
       <FollowButton username={username} initialFollowing={following} signedIn={signedIn} canFollow={!mine && me.state !== "new"}
         followers={Number(row?.followers ?? 0)} following={Number(row?.following ?? 0)} />
+      {mine && <Link href="/settings/profile" className={`btn ghost ${s.follow}`}>Edit profile</Link>}
       {me.state === "ready" && !mine && (
         <Link href={`/monster/${me.username}/${username}`} className={`btn ghost ${s.follow}`} style={{ marginLeft: ".5rem" }}>Monster with me</Link>
       )}
