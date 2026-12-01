@@ -279,3 +279,54 @@ button.danger:hover { background: var(--danger); color: #000; transform: none; }
 .chip.pick.on { background: var(--signal); color: var(--signal-ink); }
 .error-text { color: var(--danger); margin: 0; }
 .p-hero + h2 { margin: 4rem 0 1rem; }
+
+/* playing: three bars bounce on the cover that is sounding */
+.cover .eq { position: absolute; left: 10px; bottom: 14px; display: flex; align-items: flex-end; gap: 3px; height: 22px; padding: 5px 6px; border-radius: 6px;
+  background: rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.cover .eq i { width: 4px; height: 100%; border-radius: 2px; background: var(--signal); transform-origin: bottom; animation: eq .9s ease-in-out infinite alternate; }
+.cover .eq i:nth-child(2) { animation-delay: -.3s; animation-duration: .7s; }
+.cover .eq i:nth-child(3) { animation-delay: -.6s; animation-duration: 1.1s; }
+@keyframes eq { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
+.cover .rank ~ .eq { bottom: 14px; }
+
+/* loading skeleton: the page's own shape, softly pulsing */
+.sk { border-radius: var(--r); background: var(--s1); animation: sk 1.4s ease-in-out infinite; }
+@keyframes sk { 50% { background: var(--s2); } }
+.sk-title { width: min(60%, 520px); height: clamp(2.5rem, 7vw, 5rem); margin: 1rem 0; }
+.sk-line { width: min(40%, 320px); height: 1.2rem; margin-bottom: 2.5rem; }
+.sk-grid li { display: grid; gap: .5rem; }
+.sk-cover { aspect-ratio: 1; }
+.sk-t { height: 1rem; width: 75%; }
+.sk-a { height: .85rem; width: 50%; }
+.sk-grid li:nth-child(2n) .sk { animation-delay: .15s; }
+.sk-grid li:nth-child(3n) .sk { animation-delay: .3s; }
+
+/* 404 and error: big, calm, one way out */
+.big-state { padding: clamp(3rem, 10vw, 7rem) 0; }
+.big-state h1 { font-size: clamp(2.8rem, 8vw, 6rem); }
+.state-code { margin: 0; font: 800 clamp(1rem, 2vw, 1.25rem)/1 var(--display); color: var(--signal); }
+.error.big-state h1 { color: var(--ink); }
+.error.big-state p:not(.state-code) { color: var(--ink-2); }
+
+/* hum: a ring that breathes while it listens */
+.rec-btn { position: relative; }
+.rec-btn.live::after { content: ""; position: absolute; inset: -14px; border-radius: 50%; box-shadow: 0 0 0 2px var(--signal); animation: ring 1.2s ease-out infinite; }
+@keyframes ring { from { transform: scale(.92); opacity: 1; } to { transform: scale(1.2); opacity: 0; } }
+.rec + .error, .rec ~ h2 { margin-top: 2rem; }
+
+/* nav links: inline on desktop, a glass tab bar on phones */
+.nav-links { display: flex; align-items: center; gap: .1rem; }
+@media (max-width: 720px) {
+  .nav { overflow: visible; gap: .25rem; }
+  .nav .brand { margin-right: auto; }
+  .nav-links { position: fixed; z-index: 25; left: 0; right: 0; bottom: 0; justify-content: space-around; gap: 0;
+    padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+    background: rgba(10, 10, 10, .72); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1); }
+  .nav .nav-links a { flex: 1; justify-content: center; min-height: 52px; padding: 0 .2rem; font-size: .8rem; font-weight: 600; text-align: center; }
+  .now { bottom: calc(70px + env(safe-area-inset-bottom)); }
+  main { padding-bottom: 12rem; }
+  .posts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem .75rem; }
+  .post .note { font-size: .95rem; }
+  .avatar { width: 72px; height: 72px; font-size: 2rem; }
+}

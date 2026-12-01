@@ -31,6 +31,7 @@ export function Cover({ track, px = 600, rank, className = "" }: { track: Track;
       {track.art_url ? <img src={big(track.art_url, px)!} alt="" loading="lazy" /> : <span className="cover-empty" />}
       {rank !== undefined && <span className="rank">{rank}</span>}
       {can && <span className="play"><Glyph on={on} /></span>}
+      {on && <span className="eq" aria-hidden="true"><i /><i /><i /></span>}
       {active && <span className="bar" aria-hidden="true" />}
     </button>
   );
