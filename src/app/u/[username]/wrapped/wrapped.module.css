@@ -10,7 +10,7 @@
 .c4 { background: var(--s2); }
 .c5 { background: var(--s3); }
 .kicker { margin: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .9rem; opacity: .85; }
-.big { margin: 0; font-weight: 900; font-size: clamp(3rem, 16vw, 5.5rem); line-height: 1; overflow-wrap: anywhere; text-shadow: 0 4px 24px rgba(0,0,0,.3); }
+.big { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(2.4rem, 10vw, 4.25rem); line-height: .95; letter-spacing: -.04em; overflow-wrap: normal; hyphens: auto; }
 .line { margin: 0; font-size: 1.2rem; opacity: .92; }
 .art { border-radius: 14px; margin-bottom: .5rem; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
 .step { position: absolute; right: 1.25rem; bottom: 1rem; margin: 0; opacity: .7; font-variant-numeric: tabular-nums; }
