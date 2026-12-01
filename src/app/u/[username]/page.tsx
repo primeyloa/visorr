@@ -24,7 +24,6 @@ export default async function Profile({ params }: { params: Promise<{ username: 
   const [stories, streak, me] = await Promise.all([loadStories(username, 60), loadStreak(username), getMe()]);
 
   const mine = me.state === "ready" && me.username.toLowerCase() === profile.username.toLowerCase();
-  const mate = me.state === "ready" && !mine ? me.username : null;
 
   return (
     <div>
@@ -41,7 +40,6 @@ export default async function Profile({ params }: { params: Promise<{ username: 
       </header>
 
       <div className="row">
-        {mate && <Link href={`/monster/${mate}/${profile.username}`} className="btn">Monster with me</Link>}
         {mine && <Link href="/search" className="btn">Post a song</Link>}
         <ProfileActions username={profile.username} />
       </div>
@@ -65,7 +63,7 @@ export default async function Profile({ params }: { params: Promise<{ username: 
                 <span />
               )}
               <div>
-                <div className="title">{s.title}</div>
+                <div className="title"><Link href={`/song/${s.song_id}`} style={{ color: "inherit", textDecoration: "none" }}>{s.title}</Link></div>
                 <div className="sub">{s.artist}</div>
               </div>
               <div className="extra">

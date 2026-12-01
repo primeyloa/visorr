@@ -17,6 +17,14 @@ export async function POST(request: NextRequest) {
     ? [...new Set<string>(body.fav_genres)].filter((g) => GENRES.includes(g)).slice(0, 5)
     : [];
 
+  // First setup only: a user who already has a username cannot rename.
+  const { data: cur, error: readError } = await supabase.from("profiles").select("username").eq("id", user.id).maybeSingle();
+  if (readError) {
+    console.error("profile read failed", readError);
+    return NextResponse.json({ error: "Could not save. Try again." }, { status: 500 });
+  }
+  if (cur?.username) return NextResponse.json({ error: "Your username is already set" }, { status: 409 });
+
   const { error } = await supabase
     .from("profiles")
     .upsert({ id: user.id, username, color, fav_genres: genres }, { onConflict: "id" });
