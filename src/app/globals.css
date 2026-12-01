@@ -60,3 +60,14 @@ button, .btn { background: var(--accent); color: var(--accent-ink); border-color
 .chip small { color: var(--muted); }
 .item .count { color: var(--accent); font-size: .85rem; }
 select { font: inherit; padding: .65rem .8rem; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); max-width: 100%; flex: 1 1 10rem; min-height: 44px; }
+
+.rec { display: grid; place-items: center; gap: .75rem; padding: 1rem 0; }
+.rec-btn { width: 128px; height: 128px; border-radius: 50%; font-size: 1rem; box-shadow: 0 0 0 8px rgba(139,92,246,.18); }
+.rec-btn.live { background: #dc2626; border-color: #dc2626; color: #fff; animation: pulse 1s infinite; }
+.rec-time { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 16px rgba(220,38,38,.25); } }
+.memo { display: flex; align-items: center; gap: .5rem; color: var(--muted); font-size: .85rem; }
+.memo audio { flex: 1; min-width: 0; }
+.cands { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
+.cands li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .6rem .75rem; }
+.cands .pct { color: var(--accent); font-size: .85rem; }
