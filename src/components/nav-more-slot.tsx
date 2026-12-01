@@ -6,6 +6,7 @@ export default function NavMoreSlot() {
     <>
       <Link href="/charts">Charts</Link>
       <Link href="/prompt">Prompt</Link>
+      <Link href="/rooms">Rooms</Link>
     </>
   );
 }

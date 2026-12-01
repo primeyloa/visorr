@@ -6,6 +6,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { parseDay } from "@/lib/charts/trend";
 import { Tile } from "@/components/media";
+import RoomPicker from "@/components/room-picker";
+import { cleanRoomSlug } from "@/lib/rooms/rules";
 
 type Song = { id: string; title: string; artist: string; album: string; art_url: string; preview_url: string };
 
@@ -19,7 +21,9 @@ export default function Search() {
 
 function SearchInner() {
   const router = useRouter();
-  const promptDay = parseDay(useSearchParams().get("prompt"));
+  const params = useSearchParams();
+  const promptDay = parseDay(params.get("prompt"));
+  const [room, setRoom] = useState(cleanRoomSlug(params.get("room")) ?? "");
   const [q, setQ] = useState("");
   const [results, setResults] = useState<Song[]>([]);
   const [notes, setNotes] = useState<Record<string, string>>({});
@@ -48,11 +52,11 @@ function SearchInner() {
     const res = await fetch("/api/stories", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ song, note: notes[song.id], ...(promptDay ? { prompt_day: promptDay } : {}) }),
+      body: JSON.stringify({ song, note: notes[song.id], ...(promptDay ? { prompt_day: promptDay } : {}), ...(room ? { room_slug: room } : {}) }),
     });
     if (res.status === 401) return router.push("/login");
     if (!res.ok) return setMsg((await res.json()).error ?? "Post failed");
-    router.push(promptDay ? "/prompt" : "/feed");
+    router.push(room ? `/rooms/${room}` : promptDay ? "/prompt" : "/feed");
   }
 
   return (
@@ -63,6 +67,7 @@ function SearchInner() {
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Song or artist" required aria-label="Song or artist" />
         <button disabled={busy}>{busy ? "Searching..." : "Search"}</button>
       </form>
+      <RoomPicker value={room} onChange={setRoom} />
       {msg && <p className="error">{msg}</p>}
       {searched && !msg && results.length === 0 && <div className="empty"><p>No results. Try another search.</p></div>}
       <ul className="posts">
