@@ -17,7 +17,7 @@ export default async function ProfileActions({ username }: { username: string })
   let following = false;
   if (signedIn && !mine) {
     const supabase = await createClient();
-    const { data } = await supabase.from("profiles").select("id").ilike("username", username).maybeSingle();
+    const { data } = await supabase.from("profiles").select("id").eq("username", username.toLowerCase()).maybeSingle();
     if (data && (me.state === "ready" || me.state === "new")) {
       const { data: f } = await supabase.from("follows").select("followee_id").eq("follower_id", me.id).eq("followee_id", data.id).maybeSingle();
       following = !!f;

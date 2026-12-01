@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
   if (!USERNAME_RE.test(username) || typeof body?.follow !== "boolean") {
     return NextResponse.json({ error: "Bad request" }, { status: 400 });
   }
-  const { data: target, error: e1 } = await supabase.from("profiles").select("id").ilike("username", username).maybeSingle();
+  const { data: target, error: e1 } = await supabase.from("profiles").select("id").eq("username", username.toLowerCase()).maybeSingle();
   if (e1) {
     console.error("follow lookup failed", e1);
     return NextResponse.json({ error: "Could not follow" }, { status: 500 });
