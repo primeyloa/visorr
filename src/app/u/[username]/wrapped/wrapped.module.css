@@ -1,0 +1,21 @@
+.tabs { display: flex; gap: .5rem; margin: .5rem 0; }
+.tabs a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 1rem; border-radius: 999px; border: 1px solid var(--line); color: var(--text); text-decoration: none; }
+.tabs a.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+
+.deck { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding: .25rem 0 1rem; -webkit-overflow-scrolling: touch; }
+.card { flex: 0 0 min(88%, 420px); min-height: 480px; scroll-snap-align: center; border-radius: 28px; padding: 1.75rem 1.5rem; display: flex; flex-direction: column; justify-content: center; gap: .5rem; color: #fff; position: relative; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.45); }
+.c1 { background: linear-gradient(150deg, #7c3aed, #db2777 80%); }
+.c2 { background: linear-gradient(150deg, #0ea5e9, #6d28d9 85%); }
+.c3 { background: linear-gradient(150deg, #f59e0b, #ef4444 85%); }
+.c4 { background: linear-gradient(150deg, #10b981, #0e7490 85%); }
+.c5 { background: linear-gradient(150deg, #ec4899, #4c1d95 85%); }
+.kicker { margin: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .9rem; opacity: .85; }
+.big { margin: 0; font-weight: 900; font-size: clamp(3rem, 16vw, 5.5rem); line-height: 1; overflow-wrap: anywhere; text-shadow: 0 4px 24px rgba(0,0,0,.3); }
+.line { margin: 0; font-size: 1.2rem; opacity: .92; }
+.art { border-radius: 14px; margin-bottom: .5rem; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+.step { position: absolute; right: 1.25rem; bottom: 1rem; margin: 0; opacity: .7; font-variant-numeric: tabular-nums; }
+.locked { min-height: 320px; align-items: flex-start; }
+.locked :global(.btn) { background: #fff; color: #4c1d95; border-color: #fff; margin-top: .75rem; }
+.dots { display: flex; gap: .5rem; }
+.dots a { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); color: var(--text); text-decoration: none; }
+.dots a:hover { border-color: var(--accent); }
