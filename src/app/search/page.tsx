@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Tile } from "@/components/media";
 
 type Song = { id: string; title: string; artist: string; album: string; art_url: string; preview_url: string };
 
@@ -11,14 +12,24 @@ export default function Search() {
   const [results, setResults] = useState<Song[]>([]);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [searched, setSearched] = useState(false);
 
   async function search(e: React.FormEvent) {
     e.preventDefault();
-    setMsg("Searching...");
-    const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
-    const data = await res.json();
-    setResults(data.results ?? []);
-    setMsg(res.ok ? "" : "Search failed");
+    setBusy(true);
+    setMsg("");
+    try {
+      const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      setResults(data.results ?? []);
+      if (!res.ok) setMsg("Search failed. Please try again.");
+    } catch {
+      setResults([]);
+      setMsg("Search failed. Please try again.");
+    }
+    setBusy(false);
+    setSearched(true);
   }
 
   async function post(song: Song) {
@@ -34,26 +45,28 @@ export default function Search() {
 
   return (
     <div>
-      <h1>Search</h1>
-      <form onSubmit={search}>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Song or artist" required />
-        <button>Search</button>
+      <header className="page-head"><h1>Search</h1><p className="muted">Find a song, hear it, post it.</p></header>
+      <form onSubmit={search} className="row search-bar">
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Song or artist" required aria-label="Song or artist" />
+        <button disabled={busy}>{busy ? "Searching..." : "Search"}</button>
       </form>
-      <p>{msg}</p>
-      <ul>
+      {msg && <p className="error">{msg}</p>}
+      {searched && !msg && results.length === 0 && <div className="empty"><p>No results. Try another search.</p></div>}
+      <ul className="posts">
         {results.map((s) => (
           <li key={s.id}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={s.art_url} alt="" width={56} height={56} />
-            <span>{s.title} - {s.artist}</span>
-            <audio controls preload="none" src={s.preview_url} />
-            <input
-              maxLength={280}
-              placeholder="Note (optional)"
-              value={notes[s.id] ?? ""}
-              onChange={(e) => setNotes({ ...notes, [s.id]: e.target.value })}
-            />
-            <button onClick={() => post(s)}>Post Story</button>
+            <Tile track={s}>
+              <div className="post-it">
+                <input
+                  maxLength={280}
+                  placeholder="Add a note (optional)"
+                  aria-label={`Note for ${s.title}`}
+                  value={notes[s.id] ?? ""}
+                  onChange={(e) => setNotes({ ...notes, [s.id]: e.target.value })}
+                />
+                <button onClick={() => post(s)}>Post story</button>
+              </div>
+            </Tile>
           </li>
         ))}
       </ul>
