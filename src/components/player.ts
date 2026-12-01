@@ -17,7 +17,13 @@ function el() {
   if (audio) return audio;
   audio = new Audio();
   audio.preload = "none";
-  audio.addEventListener("play", () => set({ playing: true }));
+  // One sound at a time: a native <audio controls> (feed memo, /hum recording) pauses this player, and the reverse.
+  // Media events do not bubble, so listen in the capture phase. The shared Audio is not in the DOM, so it is skipped.
+  document.addEventListener("play", (e) => { if (e.target instanceof HTMLAudioElement && e.target !== audio) audio?.pause(); }, true);
+  audio.addEventListener("play", () => {
+    document.querySelectorAll("audio").forEach((n) => { if (!n.paused) n.pause(); });
+    set({ playing: true });
+  });
   audio.addEventListener("pause", () => set({ playing: false }));
   audio.addEventListener("ended", () => set({ playing: false, progress: 0 }));
   audio.addEventListener("timeupdate", () => {
