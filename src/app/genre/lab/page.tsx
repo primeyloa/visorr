@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { genreCounts, loadHybrid } from "@/lib/genre-lab/data";
+import { Rail, Tile } from "@/components/media";
+import { big } from "@/components/art";
 
 export const dynamic = "force-dynamic";
 type Props = { searchParams: Promise<{ a?: string | string[]; b?: string | string[] }> };
@@ -19,9 +21,11 @@ export default async function GenreLab({ searchParams }: Props) {
 
   return (
     <div>
-      <h1>Genre Lab</h1>
-      <p className="muted">Pick two genres. Get one hybrid.</p>
-      <form action="/genre/lab" className="stack">
+      <header className="page-head">
+        <h1>Genre Lab</h1>
+        <p className="muted">Pick two genres. Get one hybrid.</p>
+      </header>
+      <form action="/genre/lab" className="stack lab-form">
         <div className="row">
           <select name="a" defaultValue={a} required aria-label="First genre">
             <option value="" disabled>First genre</option>
@@ -34,38 +38,26 @@ export default async function GenreLab({ searchParams }: Props) {
         </div>
         <button type="submit">Stitch hybrid</button>
       </form>
-      {h && (
-        <>
-          <section className="monster" style={{ marginTop: "1.5rem" }}>
-            <p className="users">{a} x {b}</p>
-            <h1>{h.name}</h1>
-            <p className="muted">
-              {h.shared.length ? `Shared artists: ${h.shared.join(", ")}` : "No shared artists"}
-            </p>
-          </section>
-          <ol className="list">
-            {h.list.map((t) => (
-              <li key={t.id} className="item">
-                {t.art_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={t.art_url} alt="" width={56} height={56} />
-                ) : (
-                  <span />
-                )}
-                <div>
-                  <div className="title">{t.title}</div>
-                  <div className="sub">{t.artist}{t.genre ? ` · ${t.genre}` : ""}</div>
-                </div>
-                {t.preview_url && (
-                  <div className="extra">
-                    <audio controls preload="none" src={t.preview_url} />
-                  </div>
-                )}
-              </li>
-            ))}
-          </ol>
-        </>
-      )}
+      {h && (() => {
+        const lead = h.list.find((t) => t.art_url);
+        return (
+          <>
+            <section className="stage pair-card">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {lead && <img className="bg" src={big(lead.art_url, 300)!} alt="" />}
+              <span className="shade" />
+              <div>
+                <p className="who">{a} x {b}</p>
+                <h2>{h.name}</h2>
+                <p className="muted">{h.shared.length ? `Shared artists: ${h.shared.join(", ")}` : "No shared artists"}</p>
+              </div>
+            </section>
+            <Rail label="The hybrid mix">
+              {h.list.map((t) => <Tile key={t.id} track={t}>{t.genre && <span className="meta">{t.genre}</span>}</Tile>)}
+            </Rail>
+          </>
+        );
+      })()}
     </div>
   );
 }

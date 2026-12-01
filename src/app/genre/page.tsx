@@ -7,8 +7,10 @@ export default async function GenreIndex() {
   const genres = await genreCounts(); // throws on DB errors -> error page
   return (
     <div>
-      <h1>Genres</h1>
-      <p className="muted">Pick one, or <Link href="/genre/lab">mix two in the Genre Lab</Link>.</p>
+      <header className="page-head">
+        <h1>Genres</h1>
+        <p className="muted">Pick one, or <Link href="/genre/lab">mix two in the Genre Lab</Link>.</p>
+      </header>
       {genres.length === 0 ? (
         <div className="empty">
           <p>No genres yet. Post a Story to start one.</p>

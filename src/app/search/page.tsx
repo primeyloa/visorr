@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Tile } from "@/components/media";
 
 type Song = { id: string; title: string; artist: string; album: string; art_url: string; preview_url: string };
 
@@ -44,32 +45,28 @@ export default function Search() {
 
   return (
     <div>
-      <h1>Search</h1>
-      <form onSubmit={search} className="row">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Song or artist" required />
+      <header className="page-head"><h1>Search</h1><p className="muted">Find a song, hear it, post it.</p></header>
+      <form onSubmit={search} className="row search-bar">
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Song or artist" required aria-label="Song or artist" />
         <button disabled={busy}>{busy ? "Searching..." : "Search"}</button>
       </form>
       {msg && <p className="error">{msg}</p>}
-      {searched && !msg && results.length === 0 && <div className="empty">No results. Try another search.</div>}
-      <ul className="list" style={{ marginTop: "1rem" }}>
+      {searched && !msg && results.length === 0 && <div className="empty"><p>No results. Try another search.</p></div>}
+      <ul className="posts">
         {results.map((s) => (
-          <li key={s.id} className="item">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={s.art_url} alt="" width={56} height={56} />
-            <div>
-              <div className="title">{s.title}</div>
-              <div className="sub">{s.artist}</div>
-            </div>
-            <div className="extra">
-              <audio controls preload="none" src={s.preview_url} />
-              <input
-                maxLength={280}
-                placeholder="Note (optional)"
-                value={notes[s.id] ?? ""}
-                onChange={(e) => setNotes({ ...notes, [s.id]: e.target.value })}
-              />
-              <button onClick={() => post(s)}>Post Story</button>
-            </div>
+          <li key={s.id}>
+            <Tile track={s}>
+              <div className="post-it">
+                <input
+                  maxLength={280}
+                  placeholder="Add a note (optional)"
+                  aria-label={`Note for ${s.title}`}
+                  value={notes[s.id] ?? ""}
+                  onChange={(e) => setNotes({ ...notes, [s.id]: e.target.value })}
+                />
+                <button onClick={() => post(s)}>Post story</button>
+              </div>
+            </Tile>
           </li>
         ))}
       </ul>

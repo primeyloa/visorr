@@ -9,7 +9,7 @@ export default function MonsterPicker() {
   const [b, setB] = useState("");
   return (
     <form
-      className="stack"
+      className="stack auth"
       onSubmit={(e) => {
         e.preventDefault();
         router.push(`/monster/${encodeURIComponent(a.trim())}/${encodeURIComponent(b.trim())}`);
@@ -21,7 +21,7 @@ export default function MonsterPicker() {
         <input placeholder="your username" value={a} onChange={(e) => setA(e.target.value)} required />
         <input placeholder="friend's username" value={b} onChange={(e) => setB(e.target.value)} required />
       </div>
-      <button type="submit">Make monster</button>
+      <button type="submit">Make the monster</button>
     </form>
   );
 }
