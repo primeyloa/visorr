@@ -42,6 +42,12 @@ export async function POST(request: NextRequest) {
     { onConflict: "id", ignoreDuplicates: true },
   );
   if (songError) return NextResponse.json({ error: songError.message }, { status: 500 });
+  // Old songs were stored without a genre and the upsert above skips existing rows.
+  // The RPC fills the genre only while it is still null, so it never overwrites. Best effort.
+  if (genre) {
+    const { error: fillError } = await supabase.rpc("fill_song_genre", { p_song_id: String(song.id), p_genre: genre });
+    if (fillError) console.error("fill_song_genre failed", fillError);
+  }
 
   const { error } = await supabase.from("stories").insert({
     user_id: user.id,

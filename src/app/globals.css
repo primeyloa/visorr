@@ -50,7 +50,7 @@ main { max-width: var(--wide); margin: 0 auto; padding: 2rem var(--edge) 9rem; }
 .nav .brand svg { width: 28px; height: 28px; }
 .nav a:not(.brand) { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .7rem; color: var(--ink-2); font-size: .95rem; font-weight: 500; }
 .nav a:not(.brand):hover { color: var(--ink); }
-.nav a.cta { color: var(--signal-ink); background: var(--ink); border-radius: 999px; min-height: 36px; padding: 0 1rem; margin-left: .5rem; font-weight: 600; }
+.nav a.cta { color: var(--signal-ink); background: var(--ink); border-radius: 999px; min-height: 44px; padding: 0 1rem; margin-left: .5rem; font-weight: 600; }
 .nav a.cta:hover { color: var(--signal-ink); background: var(--signal); }
 @media (max-width: 640px) {
   .nav { overflow-x: auto; scrollbar-width: none; }
@@ -203,7 +203,7 @@ audio { width: 100%; height: 40px; color-scheme: dark; }
 .cands { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 2px; }
 .cands li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem 1rem; border-radius: var(--r); background: var(--s1); }
 .cands .pct { color: var(--signal); font-weight: 700; margin-left: .5rem; }
-.cands button { min-height: 40px; padding: 0 1.1rem; }
+.cands button { min-height: 44px; padding: 0 1.1rem; }
 
 /* states */
 .empty, .error { display: grid; justify-items: start; gap: 1rem; padding: 3rem 0; color: var(--ink-2); }
@@ -260,7 +260,7 @@ form.auth { max-width: 26rem; margin: 3rem 0; }
 
 /* story actions on profiles */
 .del { display: inline-flex; align-items: center; gap: .5rem; margin-top: .5rem; }
-button.danger { min-height: 36px; padding: 0 1rem; background: transparent; color: var(--danger); box-shadow: inset 0 0 0 1px rgba(255, 107, 107, .4); font-weight: 600; font-size: .9rem; }
+button.danger { min-height: 44px; padding: 0 1rem; background: transparent; color: var(--danger); box-shadow: inset 0 0 0 1px rgba(255, 107, 107, .4); font-weight: 600; font-size: .9rem; }
 button.danger:hover { background: var(--danger); color: #000; transform: none; }
 .post .extra { display: grid; gap: .5rem; }
 

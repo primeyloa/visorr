@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { aliasesOf, canonGenre } from "./canon";
 import { hybridList, hybridName, sharedArtists } from "./hybrid";
 
 export type GenreCount = { genre: string; song_count: number };
@@ -17,18 +18,30 @@ export async function genreCounts(): Promise<GenreCount[]> {
     console.error("genre_counts failed", error);
     throw new Error(error.message);
   }
-  return ((data ?? []) as { genre: string; song_count: number | string }[]).map((r) => ({
-    genre: r.genre, song_count: Number(r.song_count),
-  }));
+  // Merge spellings that are not normalised in the database yet (e.g. "Rap" + "Rap/Hip Hop").
+  const merged = new Map<string, number>();
+  for (const r of (data ?? []) as { genre: string; song_count: number | string }[]) {
+    const g = canonGenre(r.genre);
+    if (g) merged.set(g, (merged.get(g) ?? 0) + Number(r.song_count));
+  }
+  return [...merged].map(([genre, song_count]) => ({ genre, song_count })).sort((a, b) => b.song_count - a.song_count || a.genre.localeCompare(b.genre));
 }
 
 /** Empty array when the genre has no songs (or does not exist). */
 export async function genreTopSongs(genre: string, limit = 50): Promise<GenreSongRow[]> {
-  const { data, error } = await anon().rpc("genre_top_songs", { p_genre: genre, p_limit: limit });
-  if (error) {
-    console.error("genre_top_songs failed", genre, error);
-    throw new Error(error.message);
+  // Ask for every stored spelling of the genre, then merge (same song never repeats).
+  const names = aliasesOf(genre);
+  const results = await Promise.all((names.length ? names : [genre]).map((n) => anon().rpc("genre_top_songs", { p_genre: n, p_limit: limit })));
+  const bad = results.find((r) => r.error);
+  if (bad?.error) {
+    console.error("genre_top_songs failed", genre, bad.error);
+    throw new Error(bad.error.message);
   }
+  const seen = new Set<string>();
+  const data = results.flatMap((r) => (r.data ?? []) as { song_id: string; story_count: number | string }[])
+    .filter((r) => !seen.has(r.song_id) && seen.add(r.song_id))
+    .sort((a, b) => Number(b.story_count) - Number(a.story_count))
+    .slice(0, limit);
   type R = { song_id: string; title: string; artist: string; art_url: string | null; preview_url: string | null; genre: string | null; story_count: number | string };
   return ((data ?? []) as R[]).map((r) => ({
     id: r.song_id, title: r.title, artist: r.artist, genre: r.genre,
