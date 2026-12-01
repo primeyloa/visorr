@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { Tile } from "@/components/media";
 
 export const dynamic = "force-dynamic";
 
@@ -44,34 +45,23 @@ export default async function Feed() {
 
   return (
     <div>
-      <h1>Feed</h1>
+      <header className="page-head"><h1>Feed</h1><p className="muted">Tap a cover to hear it.</p></header>
       {data.length === 0 ? (
         <div className="empty">
           <p>No stories yet.</p>
           <Link href="/search" className="btn">Search a song and post one</Link>
         </div>
       ) : (
-        <ul className="list">
+        <ul className="posts">
           {data.map((s) => (
-            <li key={s.id} className="item">
-              {s.songs?.art_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={s.songs.art_url} alt="" width={56} height={56} />
-              ) : (
-                <span />
-              )}
-              <div>
-                <div className="title">{s.songs?.title}</div>
-                <div className="sub">{s.songs?.artist}</div>
-              </div>
-              {(s.songs?.preview_url || s.note || s.memo_path) && (
-                <div className="extra">
+            <li key={s.id} className="post">
+              {s.songs && (
+                <Tile track={{ id: s.id, title: s.songs.title, artist: s.songs.artist, art_url: s.songs.art_url, preview_url: s.songs.preview_url }} px={600}>
                   {s.note && <p className="note">{s.note}</p>}
                   {s.memo_path && memoUrls.get(s.memo_path) && (
-                    <div className="memo"><span>Voice graft</span><audio controls preload="none" src={memoUrls.get(s.memo_path)} /></div>
+                    <span className="memo"><span>Voice graft</span><audio controls preload="none" src={memoUrls.get(s.memo_path)} /></span>
                   )}
-                  {s.songs?.preview_url && <audio controls preload="none" src={s.songs.preview_url} />}
-                </div>
+                </Tile>
               )}
             </li>
           ))}
