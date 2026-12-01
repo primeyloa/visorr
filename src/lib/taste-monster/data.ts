@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { monsterName, stitchMix } from "./mix";
+import { rankMatches, type Candidate, type Match } from "./matches";
 import { tasteScore, type Track } from "./score";
 
 export type MixTrack = Track & { art_url: string | null; preview_url: string | null };
@@ -41,4 +42,24 @@ export async function loadMonster(a: string, b: string): Promise<Monster | null>
   const mix = await Promise.all(stitchMix(sa, sb, 10).map(freshPreview));
   const ids = new Set(sb.map((t) => t.id));
   return { a, b, score, name: monsterName(sa, sb, score), mix, shared: sa.filter((t) => ids.has(t.id)).length };
+}
+
+export type BestMatches = { count: number; matches: Match[] };
+
+/** Top matches for a user, scored over up to 200 other users. count = how many songs the user has.
+ *  Throws on database errors. shortcut: scores in the app for <= 200 users, move to SQL beyond that. */
+export async function loadBestMatches(username: string, limit = 5): Promise<BestMatches> {
+  const mine = await songsOf(username);
+  if (!mine.length) return { count: 0, matches: [] };
+  const { data, error } = await anon().rpc("match_candidates", { p_username: username, p_limit: 200 });
+  if (error) {
+    console.error("match_candidates failed", username, error);
+    throw new Error(error.message);
+  }
+  type R = { username: string; songs: { id: string; artist: string; genre: string | null }[] };
+  const cands: Candidate[] = ((data ?? []) as R[]).map((r) => ({
+    username: r.username,
+    songs: (r.songs ?? []).map((x) => ({ id: x.id, title: x.id, artist: x.artist, genre: x.genre })),
+  }));
+  return { count: mine.length, matches: rankMatches(tasteScore, mine, cands, limit) };
 }
