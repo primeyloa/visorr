@@ -3,6 +3,7 @@ import Link from "next/link";
 import { loadPromptAnswers, loadTodayPrompt } from "@/lib/charts/data";
 import PromptCard from "@/components/prompt-card";
 import { getMe, loadStreak } from "@/lib/profile/data";
+import { Tile } from "@/components/media";
 import s from "./prompt.module.css";
 
 export const dynamic = "force-dynamic";
@@ -33,22 +34,17 @@ export default async function PromptPage() {
       {answers.length === 0 ? (
         <div className="empty"><p>No answers yet. Yours could be first.</p></div>
       ) : (
-        <ul className={s.list}>
+        <ul className="posts">
           {answers.map((a) => (
-            <li key={`${a.username}-${a.song_id}`} className={s.item}>
-              <Link href={`/song/${a.song_id}`}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {a.art_url ? <img className={s.art} src={a.art_url} alt="" width={56} height={56} /> : <span className={s.art} />}
-              </Link>
-              <div>
-                <Link href={`/song/${a.song_id}`} className={s.title}>{a.title}</Link>
-                <div className={s.sub}>{a.artist}</div>
+            <li key={`${a.username}-${a.song_id}`} className="post">
+              <Tile track={{ id: `${a.username}-${a.song_id}`, title: a.title, artist: a.artist, art_url: a.art_url, preview_url: null }} px={500}>
+                <Link href={`/song/${a.song_id}`} className={s.sub}>Song page</Link>
                 {a.note && <p className="note">{a.note}</p>}
                 <Link href={`/u/${a.username}`} className={s.who}>
                   <span className={s.dot} style={{ background: a.color ?? "#a78bfa" }}>{a.username[0].toUpperCase()}</span>
                   {a.username}
                 </Link>
-              </div>
+              </Tile>
             </li>
           ))}
         </ul>
