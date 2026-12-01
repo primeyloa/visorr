@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { parseDay } from "@/lib/charts/trend";
+import { Tile } from "@/components/media";
 import { createClient } from "@/lib/supabase/client";
 
 type Candidate = { title: string; artist: string; score: number };
@@ -201,13 +202,10 @@ function HumInner() {
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Song or artist" required />
             <button disabled={busy}>Search</button>
           </form>
-          <ul className="list" style={{ marginTop: ".75rem" }}>
+          <ul className="posts">
             {results.map((s) => (
-              <li key={s.id} className="item">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={s.art_url} alt="" width={56} height={56} />
-                <div><div className="title">{s.title}</div><div className="sub">{s.artist}</div></div>
-                <div className="extra"><button onClick={() => setSong(s)}>Use this song</button></div>
+              <li key={s.id}>
+                <Tile track={s}><div className="post-it"><button onClick={() => setSong(s)}>Use this song</button></div></Tile>
               </li>
             ))}
           </ul>
@@ -215,16 +213,14 @@ function HumInner() {
       )}
 
       {song && (
-        <div className="item" style={{ marginTop: "1rem" }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={song.art_url} alt="" width={56} height={56} />
-          <div><div className="title">{song.title}</div><div className="sub">{song.artist}</div></div>
-          <div className="extra">
-            <audio controls preload="none" src={song.preview_url} />
+        <div className="posts">
+          <Tile track={song}>
+          <div className="post-it">
             <input maxLength={280} placeholder="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
             <button onClick={post} disabled={busy}>{busy ? "Posting..." : blob ? "Post Story with my voice" : "Post Story"}</button>
             <button className="btn ghost" onClick={() => { setSong(null); setManual(true); }}>Change song</button>
           </div>
+          </Tile>
         </div>
       )}
     </div>

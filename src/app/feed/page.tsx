@@ -2,6 +2,7 @@ import Link from "next/link";
 import StoryFooter from "@/components/story-footer";
 import { createClient } from "@/lib/supabase/server";
 import s from "./feed.module.css";
+import { Tile } from "@/components/media";
 
 export const dynamic = "force-dynamic";
 
@@ -71,7 +72,7 @@ export default async function Feed({ searchParams }: { searchParams: Promise<{ t
 
   return (
     <div>
-      <h1>Feed</h1>
+      <header className="page-head"><h1>Feed</h1><p className="muted">Tap a cover to hear it.</p></header>
       <div className={s.tabs} role="tablist" aria-label="Feed">
         <Link href="/feed?tab=following" className={`${s.tab} ${tab === "following" ? s.active : ""}`} aria-current={tab === "following" ? "page" : undefined}>Following</Link>
         <Link href="/feed?tab=everyone" className={`${s.tab} ${tab === "everyone" ? s.active : ""}`} aria-current={tab === "everyone" ? "page" : undefined}>Everyone</Link>
@@ -105,35 +106,25 @@ export default async function Feed({ searchParams }: { searchParams: Promise<{ t
           </div>
         )
       ) : (
-        <ul className="list">
+        <ul className="posts">
           {data.map((st) => (
-            <li key={st.id} className="item">
-              {st.songs?.art_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={st.songs.art_url} alt="" width={56} height={56} />
-              ) : (
-                <span />
-              )}
-              <div>
-                <div className="title">
-                  {st.songs ? <Link href={`/song/${st.songs.id}`} className={s.titlelink}>{st.songs.title}</Link> : null}
-                </div>
-                <div className="sub">{st.songs?.artist}</div>
-                {names.get(st.user_id) && (
-                  <Link href={`/u/${names.get(st.user_id)!.username}`} className={s.by}>
-                    <span className="avatar sm" style={{ background: names.get(st.user_id)!.color }}>{names.get(st.user_id)!.username[0].toUpperCase()}</span>
-                    @{names.get(st.user_id)!.username}
-                  </Link>
-                )}
-              </div>
-              <div className="extra">
+            <li key={st.id} className="post">
+              {st.songs && (
+                <Tile track={{ id: st.id, title: st.songs.title, artist: st.songs.artist, art_url: st.songs.art_url, preview_url: st.songs.preview_url }} px={600}>
+                  <Link href={`/song/${st.songs.id}`} className={s.titlelink}>Song page</Link>
+                  {names.get(st.user_id) && (
+                    <Link href={`/u/${names.get(st.user_id)!.username}`} className={s.by}>
+                      <span className="avatar sm" style={{ background: names.get(st.user_id)!.color }}>{names.get(st.user_id)!.username[0].toUpperCase()}</span>
+                      @{names.get(st.user_id)!.username}
+                    </Link>
+                  )}
                   {st.note && <p className="note">{st.note}</p>}
                   {st.memo_path && memoUrls.get(st.memo_path) && (
-                    <div className="memo"><span>Voice graft</span><audio controls preload="none" src={memoUrls.get(st.memo_path)} /></div>
+                    <span className="memo"><span>Voice graft</span><audio controls preload="none" src={memoUrls.get(st.memo_path)} /></span>
                   )}
-                  {st.songs?.preview_url && <audio controls preload="none" src={st.songs.preview_url} />}
                   <StoryFooter storyId={st.id} />
-                </div>
+                </Tile>
+              )}
             </li>
           ))}
         </ul>

@@ -1,8 +1,8 @@
 .best { margin-top: 2rem; }
 .list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
-.row { display: grid; grid-template-columns: 2rem 1fr auto; align-items: center; gap: .75rem; min-height: 56px; padding: .5rem .9rem; border-radius: 14px; background: var(--card); border: 1px solid var(--line); color: var(--text); text-decoration: none; }
-.row:hover { border-color: var(--accent); }
-.rank { font-weight: 800; color: var(--muted); }
+.row { display: grid; grid-template-columns: 2rem 1fr auto; align-items: center; gap: .75rem; min-height: 56px; padding: .5rem .9rem; border-radius: 14px; background: var(--s1); border: 1px solid var(--s3); color: var(--ink); text-decoration: none; }
+.row:hover { border-color: var(--signal); }
+.rank { font-weight: 800; color: var(--ink-2); }
 .name { overflow-wrap: anywhere; font-weight: 600; }
-.score { font-size: 1.6rem; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
-.score small { font-size: .85rem; color: var(--muted); }
+.score { font-size: 1.6rem; font-weight: 800; color: var(--signal); font-variant-numeric: tabular-nums; }
+.score small { font-size: .85rem; color: var(--ink-2); }

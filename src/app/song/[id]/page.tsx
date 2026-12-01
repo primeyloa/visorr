@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient as createAnon } from "@supabase/supabase-js";
+import { Cover } from "@/components/media";
 import StoryFooter from "@/components/story-footer";
 import { listenLinks } from "@/lib/odesli";
 import s from "./song.module.css";
@@ -41,20 +42,13 @@ export default async function SongPage({ params }: { params: Promise<{ id: strin
   return (
     <div>
       <header className={s.head}>
-        {song.art_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={song.art_url} alt="" width={96} height={96} className={s.art} />
-        ) : (
-          <span className={s.art} />
-        )}
+        <Cover track={{ id: song.song_id, title: song.title, artist: song.artist, art_url: song.art_url, preview_url: song.preview_url }} px={400} />
         <div>
           <h1>{song.title}</h1>
           <p className="muted" style={{ margin: 0 }}>{song.artist}{song.album ? ` · ${song.album}` : ""}</p>
           <p className="muted" style={{ margin: 0 }}>{rows.length} {rows.length === 1 ? "Story" : "Stories"}</p>
         </div>
       </header>
-
-      {song.preview_url && <audio controls preload="none" src={song.preview_url} style={{ width: "100%", marginBottom: "1rem" }} />}
 
       {links && (
         <div className={s.links}>

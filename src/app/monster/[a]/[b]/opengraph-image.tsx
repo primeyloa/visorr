@@ -11,28 +11,29 @@ export default async function Image({ params }: { params: Promise<{ a: string; b
   const b = decodeURIComponent((await params).b);
   const m = await loadMonster(a, b).catch(() => null); // errors already logged; fall back to the generic card
   const art = (m?.mix ?? []).filter((t) => t.art_url).slice(0, 6);
+  const lead = art[0]?.art_url?.replace(/\/\d+x\d+-/, "/1000x1000-");
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 56, background: "linear-gradient(135deg,#2a1456,#0b0b10 70%)", color: "#f1f0f7", fontFamily: "sans-serif" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 36 }}>
-          <div style={{ display: "flex", color: "#a78bfa", fontWeight: 800 }}>Visorr</div>
-          <div style={{ display: "flex", opacity: 0.85 }}>{`${a} x ${b}`}</div>
-        </div>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", flexDirection: "column", maxWidth: 700 }}>
-            <div style={{ display: "flex", fontSize: 28, opacity: 0.7 }}>Taste Monster</div>
-            <div style={{ display: "flex", fontSize: 76, fontWeight: 800, lineHeight: 1.05 }}>{m ? m.name : "Find your Taste Monster"}</div>
+      <div style={{ width: "100%", height: "100%", display: "flex", background: "#000", color: "#fff", fontFamily: "sans-serif" }}>
+        <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 630, padding: 56 }}>
+          <div style={{ display: "flex", alignItems: "center", fontSize: 34, fontWeight: 800, letterSpacing: -1 }}>
+            <div style={{ display: "flex", width: 34, height: 22, borderRadius: 6, marginRight: 14, background: "#ff4d2e" }} />
+            Visorr
           </div>
-          <div style={{ display: "flex", alignItems: "baseline", color: "#a78bfa", fontWeight: 800 }}>
-            <div style={{ display: "flex", fontSize: 200 }}>{m ? String(m.score) : "?"}</div>
-            <div style={{ display: "flex", fontSize: 48, color: "#9a98ad" }}>/100</div>
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <div style={{ display: "flex", fontSize: 30, color: "#b3b3b3", marginBottom: 12 }}>{`${a} x ${b}`}</div>
+            <div style={{ display: "flex", fontSize: 68, fontWeight: 800, lineHeight: 0.95, letterSpacing: -3 }}>{m ? m.name : "Find your Taste Monster"}</div>
+          </div>
+          <div style={{ display: "flex", alignItems: "baseline" }}>
+            <div style={{ display: "flex", fontSize: 170, fontWeight: 800, lineHeight: 0.8, letterSpacing: -10, color: "#ff4d2e" }}>{m ? String(m.score) : "?"}</div>
+            <div style={{ display: "flex", fontSize: 40, marginLeft: 12, color: "#b3b3b3" }}>/100</div>
           </div>
         </div>
-        <div style={{ display: "flex", gap: 12 }}>
-          {art.map((t) => (
-            <img key={t.id} src={t.art_url!} width={120} height={120} alt="" style={{ borderRadius: 12 }} />
-          ))}
-        </div>
+        {lead ? (
+          <img src={lead} width={570} height={630} alt="" style={{ objectFit: "cover" }} />
+        ) : (
+          <div style={{ display: "flex", width: 570, height: 630, background: "#1b1b1b" }} />
+        )}
       </div>
     ),
     size,
