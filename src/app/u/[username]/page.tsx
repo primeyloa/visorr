@@ -41,6 +41,7 @@ export default async function Profile({ params }: { params: Promise<{ username: 
 
       <div className="row">
         {mine && <Link href="/search" className="btn">Post a song</Link>}
+        <Link href={`/u/${profile.username}/wrapped`} className="btn ghost">Wrapped</Link>
         <ProfileActions username={profile.username} />
       </div>
 

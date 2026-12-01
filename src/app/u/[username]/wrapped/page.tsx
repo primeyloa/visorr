@@ -30,9 +30,15 @@ export default async function WrappedPage({ params, searchParams }: Props) {
   const { username: raw } = await params;
   const username = raw.toLowerCase();
   if (!USERNAME_RE.test(username)) notFound();
-  const period = parsePeriod((await searchParams).p);
-  const w = await loadWrapped(username, period); // throws on DB errors -> 500
+  const asked = (await searchParams).p;
+  let period = parsePeriod(asked);
+  let w = await loadWrapped(username, period); // throws on DB errors -> 500
   if (!w) notFound();
+  // No ?p given and this month is empty: show All time instead of an empty page.
+  if (!asked && !w.locked && w.stories === 0) {
+    period = "all";
+    w = (await loadWrapped(username, "all")) ?? w;
+  }
 
   const tabs = (
     <nav className={s.tabs} aria-label="Period">
