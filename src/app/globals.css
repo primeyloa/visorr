@@ -71,3 +71,28 @@ select { font: inherit; padding: .65rem .8rem; border-radius: 10px; border: 1px 
 .cands { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
 .cands li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .6rem .75rem; }
 .cands .pct { color: var(--accent); font-size: .85rem; }
+
+.nav .linkbtn { background: none; border: 0; color: var(--text); font-weight: 400; min-height: 44px; padding: 0 .25rem; }
+.nav .linkbtn:hover { color: var(--accent); }
+.avatar { display: inline-grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; color: var(--accent-ink); font-weight: 800; font-size: 1.8rem; flex: none; }
+.avatar.sm { width: 32px; height: 32px; font-size: 1rem; }
+.phead { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.phead h1 { margin: 0; overflow-wrap: anywhere; }
+.phead p { margin: .15rem 0 0; }
+.streak { color: #fb923c; font-weight: 700; }
+.dna-name { font-size: 1.2rem; font-weight: 700; margin: 0 0 .5rem; color: var(--accent); }
+.dna-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; }
+.dna-list li { display: grid; grid-template-columns: 6.5rem 1fr 3rem; gap: .5rem; align-items: center; }
+.dna-track { background: var(--card); border: 1px solid var(--line); border-radius: 999px; height: 12px; overflow: hidden; }
+.dna-fill { display: block; height: 100%; background: linear-gradient(90deg, #7c3aed, var(--accent)); }
+.dna-pct { color: var(--muted); font-size: .85rem; text-align: right; }
+.dna-note { font-size: .85rem; }
+.welcome label { font-weight: 600; }
+.swatches { display: flex; flex-wrap: wrap; gap: .5rem; }
+.swatch { width: 44px; height: 44px; border-radius: 50%; padding: 0; border: 2px solid transparent; }
+.swatch.on { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+.chip.pick { cursor: pointer; font-weight: 400; background: var(--card); color: var(--text); border-color: var(--line); }
+.chip.pick.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.error-text { color: #fca5a5; margin: 0; }
+button.danger { background: transparent; color: #fca5a5; border-color: #7f1d1d; font-weight: 600; padding: .4rem .8rem; min-height: 44px; }
