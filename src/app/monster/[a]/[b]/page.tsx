@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { loadMonster } from "@/lib/taste-monster/data";
+import { Cover, Rail, Share, Tile } from "@/components/media";
+import { big } from "@/components/art";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ a: string; b: string }> };
@@ -16,43 +18,32 @@ export default async function MonsterPage({ params }: Props) {
   const b = decodeURIComponent((await params).b);
   const m = await loadMonster(a, b); // throws on DB errors -> 500; null only when no songs
   if (!m) notFound();
+  const lead = m.mix.find((t) => t.art_url);
 
   return (
-    <div>
-      <section className="monster">
-        <p className="users">{m.a} x {m.b}</p>
-        <h1>{m.name}</h1>
-        <div className="score">{m.score}<small>/100</small></div>
-        <p className="muted">{m.shared} shared song{m.shared === 1 ? "" : "s"}</p>
-        <div className="strip">
-          {m.mix.filter((t) => t.art_url).slice(0, 6).map((t) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={t.id} src={t.art_url!} alt="" />
-          ))}
+    <>
+      <section className="stage m-hero">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {lead && <img className="bg" src={big(lead.art_url, 300)!} alt="" />}
+        <span className="shade" />
+        <div>
+          <p className="who">{m.a} x {m.b}</p>
+          <h1>{m.name}</h1>
+          <div className="score-panel glass">
+            <span className="lbl">Taste match</span>
+            <span className="score">{m.score}<small>/100</small></span>
+          </div>
+          <div className="facts">
+            <Share title={`${m.a} x ${m.b}: ${m.name}`} />
+            <p>{m.shared} shared song{m.shared === 1 ? "" : "s"}</p>
+          </div>
         </div>
+        {lead && <Cover track={lead} px={1000} />}
       </section>
-      <h2>Stitched mix</h2>
-      <ol className="list">
-        {m.mix.map((t) => (
-          <li key={t.id} className="item">
-            {t.art_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={t.art_url} alt="" width={56} height={56} />
-            ) : (
-              <span />
-            )}
-            <div>
-              <div className="title">{t.title}</div>
-              <div className="sub">{t.artist}</div>
-            </div>
-            {t.preview_url && (
-              <div className="extra">
-                <audio controls preload="none" src={t.preview_url} />
-              </div>
-            )}
-          </li>
-        ))}
-      </ol>
-    </div>
+
+      <Rail label="Stitched mix">
+        {m.mix.map((t) => <Tile key={t.id} track={t} />)}
+      </Rail>
+    </>
   );
 }

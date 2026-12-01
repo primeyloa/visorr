@@ -18,9 +18,9 @@ export default function Login() {
   }
 
   return (
-    <form onSubmit={submit} className="stack">
-      <h1>Login</h1>
-      <input type="email" required placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+    <form onSubmit={submit} className="stack auth">
+      <h1>Log in</h1>
+      <input type="email" aria-label="Email" required placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
       <button>Send magic link</button>
       <p className="muted">{msg}</p>
     </form>
