@@ -278,3 +278,4 @@ button.danger:hover { background: var(--danger); color: #000; transform: none; }
 .chip.pick:hover { transform: none; }
 .chip.pick.on { background: var(--signal); color: var(--signal-ink); }
 .error-text { color: var(--danger); margin: 0; }
+.p-hero + h2 { margin: 4rem 0 1rem; }
