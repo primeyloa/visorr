@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { bestMatch, mapItems, type Item, type Kind } from "./play";
 import { mapTop, redirectUri, type SpArtist, type SpTaste, type SpTrack } from "./pure";
 
 // Server only. Needs SPOTIFY_CLIENT_ID. PKCE needs no client secret.
@@ -114,4 +115,50 @@ export async function linkState(): Promise<LinkState> {
   } catch {
     return { setup: true, linked: false, name: null };
   }
+}
+
+export type Found = { ok: true; items: Item[] } | { ok: false; status: 401 | 404 | 429 | 502 };
+
+async function spGet(userId: string, path: string): Promise<{ status: number; json: unknown } | null> {
+  const token = await accessFor(userId);
+  if (!token) return null;
+  try {
+    const r = await fetch(`https://api.spotify.com/v1/${path}`, { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(T), cache: "no-store" });
+    if (r.status === 401) access.delete(userId);
+    return { status: r.status, json: r.ok ? await r.json() : null };
+  } catch {
+    return { status: 0, json: null };
+  }
+}
+
+const fail = (r: { status: number } | null): Found => ({ ok: false, status: !r ? 404 : r.status === 429 ? 429 : 502 });
+
+/** Search one kind. 404 here means "not linked". The token never leaves this file. */
+export async function spotifySearch(userId: string, kind: Kind, q: string): Promise<Found> {
+  const r = await spGet(userId, `search?type=${kind}&limit=10&q=${encodeURIComponent(q)}`);
+  if (!r || r.status !== 200) return fail(r);
+  const box = (r.json as Record<string, { items?: unknown[] }>)[`${kind}s`];
+  return { ok: true, items: mapItems(kind, box?.items as never) };
+}
+
+/** Tracks inside an album or playlist (first 50). */
+export async function spotifyTracks(userId: string, kind: "album" | "playlist", id: string): Promise<Found> {
+  const r = await spGet(userId, kind === "album" ? `albums/${id}/tracks?limit=50` : `playlists/${id}/tracks?limit=50&fields=items(track(id,name,artists(name),album(images)))`);
+  if (!r || r.status !== 200) return fail(r);
+  const raw = ((r.json as { items?: unknown[] }).items ?? []).map((x) => (kind === "playlist" ? (x as { track?: unknown })?.track : x));
+  return { ok: true, items: mapItems("track", raw as never) };
+}
+
+const resolved = new Map<string, { at: number; v: Item | null }>();
+
+/** Best Spotify track for a Deezer song. null when not linked, no match, or Spotify fails. */
+export async function spotifyResolve(userId: string, title: string, artist: string): Promise<Item | null> {
+  const key = `${title}|${artist}`.toLowerCase();
+  const hit = resolved.get(key);
+  if (hit && Date.now() - hit.at < 30 * 60 * 1000) return hit.v;
+  const r = await spGet(userId, `search?type=track&limit=5&q=${encodeURIComponent(`track:${title} artist:${artist}`)}`);
+  if (!r) return null; // not linked: do not cache
+  const v = r.status === 200 ? bestMatch(mapItems("track", (r.json as { tracks?: { items?: unknown[] } }).tracks?.items as never), title) : null;
+  if (r.status === 200) { resolved.set(key, { at: Date.now(), v }); trim(resolved); }
+  return v;
 }

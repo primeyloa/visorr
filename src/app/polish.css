@@ -275,3 +275,72 @@ button.danger svg { width: 16px; height: 16px; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .jump:hover, .chip:hover, .tile:hover .cover, .post:hover .cover { transform: none; }
 }
+
+/* ---- Play in Spotify: mark only, grows into a label ---- */
+.spl { --g: #1db954; display: inline-flex; align-items: center; justify-self: start; gap: 0; margin-top: .4rem; padding: 3px; min-height: 28px; border-radius: 999px; color: var(--g); background: var(--s2); border: 1px solid var(--s3); font-size: .8rem; font-weight: 600; position: relative; text-decoration: none; }
+.spl::after { content: ""; position: absolute; inset: -8px; } /* 44px tap area */
+.spl svg { flex: none; display: block; }
+.spl-t { max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; color: var(--ink); transition: max-width .35s var(--ease), opacity .25s, margin .35s var(--ease); }
+.spl:hover, .spl:focus-visible, .spl.peek { border-color: var(--g); color: var(--g); }
+.spl:hover .spl-t, .spl:focus-visible .spl-t, .spl.peek .spl-t { max-width: 9rem; opacity: 1; margin: 0 .55rem 0 .45rem; }
+.spl:focus-visible { outline: 2px solid var(--g); outline-offset: 2px; }
+@media (hover: none) { .spl .spl-t { max-width: 9rem; opacity: 1; margin: 0 .55rem 0 .45rem; } }
+@media (prefers-reduced-motion: reduce) { .spl-t { transition: none; } }
+
+/* ---- Spotify search page ---- */
+.spx .tabs { display: flex; gap: .4rem; margin: 1.25rem 0 1rem; }
+.spx .tab { min-height: 40px; padding: 0 1.1rem; background: var(--s1); color: var(--ink-2); border: 1px solid var(--s3); font-weight: 600; }
+.spx .tab.on { background: var(--ink); color: var(--signal-ink); border-color: var(--ink); }
+.spx .tab:hover { color: var(--ink); transform: none; }
+.spx .tab.on:hover { color: var(--signal-ink); }
+.spx-h { margin: 1rem 0 .25rem; }
+.spl-list { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .5rem; }
+.spr { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: .5rem .9rem; align-items: center; padding: .6rem; background: var(--s1); border: 1px solid var(--s3); border-radius: 14px; }
+.spr img, .spr-img { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; background: var(--s2); }
+.spr-txt { display: grid; min-width: 0; }
+.spr-txt strong, .spr-txt span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spr-acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .4rem; }
+@media (min-width: 900px) { .spr { grid-template-columns: 56px minmax(0, 1fr) auto; } .spr-acts { grid-column: auto; justify-content: flex-end; } }
+.btn.sm { min-height: 36px; padding: 0 .9rem; font-size: .9rem; gap: .35rem; }
+
+/* ---- Spotify embed drawer ---- */
+.embed { position: fixed; z-index: 40; right: 16px; bottom: 16px; width: min(calc(100% - 32px), 420px); padding: .6rem .75rem .75rem; background: var(--s1); border: 1px solid var(--s3); border-radius: 16px; box-shadow: 0 18px 50px rgba(0, 0, 0, .6); animation: embed-in .3s var(--ease); }
+.embed header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .4rem; }
+.embed-t { font-weight: 600; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.embed-note { margin: .5rem 0 0; color: var(--ink-3); font-size: .78rem; }
+@keyframes embed-in { from { opacity: 0; transform: translateY(12px); } }
+@media (max-width: 899px) { .embed { right: 12px; left: 12px; width: auto; bottom: calc(76px + env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-motion: reduce) { .embed { animation: none; } }
+
+/* ---- Room picker ---- */
+.rp { position: relative; }
+.rp-btn { justify-content: flex-start; width: 100%; max-width: 28rem; min-height: 48px; padding: 0 1rem; background: var(--s1); color: var(--ink); border: 1px solid var(--s3); border-radius: 14px; font-weight: 500; text-align: left; }
+.rp-btn:hover { color: var(--ink); border-color: var(--ink-3); transform: none; }
+.rp-btn:focus-visible, .rp-q:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.rp-val { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-chev { color: var(--ink-3); transition: transform .2s var(--ease); }
+.rp-btn[aria-expanded="true"] .rp-chev { transform: rotate(180deg); }
+.rp-ico { display: inline-grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 10px; background: var(--s2); color: var(--ink-2); }
+.rp-btn .rp-ico { width: 28px; height: 28px; }
+.rp-pop { position: absolute; z-index: 50; top: calc(100% + 6px); left: 0; width: min(100%, 28rem); max-height: min(22rem, 60vh); display: flex; flex-direction: column; background: var(--s1); border: 1px solid var(--s3); border-radius: 16px; box-shadow: 0 18px 50px rgba(0, 0, 0, .6); overflow: hidden; transform-origin: top left; animation: rp-in .18s var(--ease); }
+.rp-q { margin: .5rem .5rem 0; min-height: 40px; border-radius: 10px; }
+.rp-list { overflow: auto; padding: .35rem; outline: none; }
+.rp-gh { padding: .55rem .6rem .25rem; color: var(--ink-3); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; }
+.rp-opt { display: flex; align-items: center; gap: .7rem; padding: .45rem .55rem; border-radius: 12px; cursor: pointer; }
+.rp-opt.act { background: var(--s2); }
+.rp-opt[aria-selected="true"] .rp-ico { color: var(--signal); }
+.rp-txt { display: grid; flex: 1; min-width: 0; line-height: 1.25; }
+.rp-txt strong { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-txt small { color: var(--ink-2); }
+.rp-check { color: var(--signal); flex: none; }
+.rp-none { padding: .75rem; margin: 0; }
+.rp-back, .rp-grab { display: none; }
+@keyframes rp-in { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+@media (max-width: 719px) {
+  .rp-back { display: block; position: fixed; inset: 0; z-index: 49; background: rgba(0, 0, 0, .55); }
+  .rp-pop { position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 70vh; border-radius: 20px 20px 0 0; padding-bottom: env(safe-area-inset-bottom); animation: rp-up .25s var(--ease); }
+  .rp-grab { display: block; width: 40px; height: 4px; margin: .6rem auto .2rem; border-radius: 4px; background: var(--s3); flex: none; }
+  .rp-opt { padding: .65rem .6rem; }
+}
+@keyframes rp-up { from { transform: translateY(40px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .rp-pop, .rp-chev { animation: none; transition: none; } }

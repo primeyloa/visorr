@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
   ChevronsLeft, ChevronsRight, Compass, Disc3, FlaskConical, Ghost, Mic, MoonStar, PenLine, Settings, Shield,
-  SquarePlus, Tags, Trophy, UserRound, Users, Ellipsis, Sparkles, LogIn, type LucideIcon,
+  SquarePlus, Tags, Trophy, UserRound, Users, Ellipsis, Headphones, Sparkles, LogIn, type LucideIcon,
 } from "lucide-react";
 import { activeHref, navGroups } from "@/lib/nav-model";
 import LogoutButton from "./logout-button";
@@ -13,7 +13,7 @@ import LogoutButton from "./logout-button";
 export const ICONS: Record<string, LucideIcon> = {
   "/feed": Disc3, "/charts": Trophy, "/genre": Tags, "/rooms": Users,
   "/search": SquarePlus, "/hum": Mic, "/seance": MoonStar, "/prompt": PenLine,
-  "/monster": Ghost, "/genre/lab": FlaskConical,
+  "/monster": Ghost, "/spotify": Headphones, "/genre/lab": FlaskConical,
 };
 
 const KEY = "visorr.nav";

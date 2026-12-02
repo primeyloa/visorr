@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
 import Nav from "@/components/nav";
 import { NowPlaying } from "@/components/media";
+import { EmbedDrawer } from "@/components/spotify-embed";
 import "./globals.css";
 import "./polish.css";
 
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Nav />
         <main>{children}</main>
         <NowPlaying />
+        <EmbedDrawer />
       </body>
     </html>
   );

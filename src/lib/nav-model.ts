@@ -9,6 +9,7 @@ export function navGroups(signedIn: boolean): NavGroup[] {
       { href: "/charts", label: "Charts" },
       { href: "/genre", label: "Genres" },
       { href: "/rooms", label: "Rooms" },
+      { href: "/spotify", label: "Spotify" },
     ] },
     { title: "Create", links: [
       { href: "/search", label: signedIn ? "Post" : "Search" },

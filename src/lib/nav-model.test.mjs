@@ -14,6 +14,6 @@ test("activeHref picks the longest owner", () => {
 
 test("navGroups keeps every old link", () => {
   const all = navGroups(true).flatMap((g) => g.links.map((l) => l.href)).sort();
-  assert.deepEqual(all, ["/charts", "/feed", "/genre", "/genre/lab", "/hum", "/monster", "/prompt", "/rooms", "/seance", "/search"]);
+  assert.deepEqual(all, ["/charts", "/feed", "/genre", "/genre/lab", "/hum", "/monster", "/prompt", "/rooms", "/seance", "/search", "/spotify"]);
   assert.equal(navGroups(false)[1].links[0].label, "Search");
 });

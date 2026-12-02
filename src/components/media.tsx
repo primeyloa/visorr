@@ -3,6 +3,7 @@
 
 import { useRef } from "react";
 import { big } from "./art";
+import PlayInSpotify from "./play-in-spotify";
 import { toggle, usePlayer, type Track } from "./player";
 
 function Glyph({ on }: { on: boolean }) {
@@ -45,6 +46,7 @@ export function Tile({ track, px, rank, children }: { track: Track; px?: number;
       <figcaption>
         <span className="t">{track.title}</span>
         <span className="a">{track.artist}</span>
+        {track.title && track.artist && <PlayInSpotify title={track.title} artist={track.artist} />}
         {children}
       </figcaption>
     </figure>

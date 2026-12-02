@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient as createAnon } from "@supabase/supabase-js";
 import { Cover } from "@/components/media";
+import PlayInSpotify from "@/components/play-in-spotify";
 import StoryFooter from "@/components/story-footer";
 import { listenLinks } from "@/lib/odesli";
 import s from "./song.module.css";
@@ -49,6 +50,7 @@ export default async function SongPage({ params }: { params: Promise<{ id: strin
           <h1>{song.title}</h1>
           <p className="muted" style={{ margin: 0 }}>{song.artist}{song.album ? ` · ${song.album}` : ""}</p>
           <p className="muted" style={{ margin: 0 }}>{rows.length} {rows.length === 1 ? "Story" : "Stories"}</p>
+          <PlayInSpotify title={song.title} artist={song.artist} />
         </div>
       </header>
 

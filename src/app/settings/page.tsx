@@ -43,6 +43,7 @@ export default async function Settings() {
     { href: "/charts", label: "Charts", icon: Trophy },
     { href: "/prompt", label: "Prompt", icon: PenLine },
     { href: "/rooms", label: "Rooms", icon: Users },
+    { href: "/spotify", label: "Search Spotify", icon: Headphones },
   ];
   const sections = [
     ["s-go", "Everything"], ["s-profile", "Profile"], ["s-spotify", "Spotify"], ["s-notify", "Notifications"],

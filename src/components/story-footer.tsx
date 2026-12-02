@@ -1,5 +1,6 @@
 "use client";
 
+import { MessageCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import type { Social } from "@/lib/social/constants";
@@ -68,7 +69,8 @@ export default function StoryFooter({ storyId }: { storyId: string }) {
       <div className={s.bar}>
         <Reactions storyId={storyId} social={social} onChange={(c) => setSocial((p) => ({ ...p, ...c }))} />
         <button type="button" className={s.toggle} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-          💬 {n === 0 ? "Comment" : n === 1 ? "1 comment" : `${n} comments`}
+          <MessageCircle aria-hidden="true" className={s.ico} strokeWidth={2} />
+          <span>{n === 0 ? "Comment" : n === 1 ? "1 comment" : `${n} comments`}</span>
         </button>
         {social.admin && <button type="button" className="danger" onClick={removeStory}>Remove</button>}
       </div>
