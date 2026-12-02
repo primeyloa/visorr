@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
-  if (!(await viewerIsAdmin(supabase, user.id)) && limited(user.id)) return NextResponse.json({ error: "Too many tries. Wait a minute." }, { status: 429 });
+  if (!(await viewerIsAdmin(supabase)) && limited(user.id)) return NextResponse.json({ error: "Too many tries. Wait a minute." }, { status: 429 });
 
   const declared = Number(request.headers.get("content-length") ?? 0);
   if (declared > MAX_BYTES + 4096) return NextResponse.json({ error: "Recording too big" }, { status: 413 });

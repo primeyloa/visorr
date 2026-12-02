@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
     ps?.forEach((p) => p.username && names.set(p.id, { username: p.username, color: p.color }));
   }
   return NextResponse.json({
-    admin: await viewerIsAdmin(supabase, user.id),
+    admin: await viewerIsAdmin(supabase),
     comments: data.map((c) => ({
       id: c.id, parent_id: c.parent_id, body: c.body, created_at: c.created_at, mine: c.user_id === user.id,
       username: names.get(c.user_id)?.username ?? "someone", color: names.get(c.user_id)?.color ?? "#a78bfa",
@@ -68,7 +68,7 @@ export async function DELETE(request: NextRequest) {
   if (!user) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
   // Admin may remove any comment (RLS "comments delete admin"); everyone else only their own.
   let q = supabase.from("comments").delete().eq("id", id);
-  if (!(await viewerIsAdmin(supabase, user.id))) q = q.eq("user_id", user.id);
+  if (!(await viewerIsAdmin(supabase))) q = q.eq("user_id", user.id);
   const { data, error } = await q.select("id");
   if (error) {
     console.error("comment delete failed", error);
