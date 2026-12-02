@@ -26,13 +26,14 @@ export default async function TastePage({ params }: Props) {
 
   if (!shared) {
     return (
-      <div className="stack">
+      <div className="empty big-state">
+        <p className="state-code">Spotify taste</p>
         <h1>@{profile.username}</h1>
-        <p className="muted">{mine ? "You are not sharing your Spotify taste." : "This person has not shared their Spotify taste."}</p>
-        <p>
-          {mine && <Link href="/settings#s-share" className="btn">Share my taste</Link>}{" "}
-          <Link href={`/u/${profile.username}`} className="btn ghost">Back to profile</Link>
-        </p>
+        <p>{mine ? "You are not sharing your Spotify taste." : "This person has not shared their Spotify taste."}</p>
+        <div className="row">
+          {mine && <Link href="/settings#s-share" className="btn">Share my taste</Link>}
+          <Link href={`/u/${profile.username}`} className={mine ? "btn ghost" : "btn"}>Back to profile</Link>
+        </div>
       </div>
     );
   }

@@ -2,10 +2,10 @@ import Link from "next/link";
 import type { Prompt } from "@/lib/charts/data";
 import s from "./prompt-card.module.css";
 
-export default function PromptCard({ prompt, streak }: { prompt: Prompt; streak: number }) {
+export default function PromptCard({ prompt, streak, big = false }: { prompt: Prompt; streak: number; big?: boolean }) {
   const n = prompt.answer_count;
   return (
-    <section className={s.card} aria-label="Today's prompt">
+    <section className={big ? `${s.card} ${s.big}` : s.card} aria-label="Today's prompt">
       <div className={s.top}>
         <span className={s.label}>Today&apos;s prompt</span>
         {streak > 0 && <span className={s.flame} title="Your streak">🔥 {streak}</span>}

@@ -5,3 +5,12 @@
 .text { font-size: 1.4rem; font-weight: 700; margin: .4rem 0 .9rem; line-height: 1.25; overflow-wrap: anywhere; }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .6rem; }
 .more { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-2); }
+
+/* the prompt page: the question is the hero */
+.big { margin: .5rem 0 2rem; padding: clamp(1.5rem, 5vw, 3.5rem); border: 0; border-radius: 12px; background: var(--signal); color: var(--signal-ink); }
+.big .label { color: var(--signal-ink); opacity: .7; text-transform: none; letter-spacing: 0; font-size: 1rem; }
+.big .flame { color: var(--signal-ink); }
+.big .text { font-family: var(--display); font-weight: 800; font-size: clamp(2.2rem, 6.5vw, 5rem); line-height: .95; letter-spacing: -.045em; margin: .75rem 0 2rem; max-width: 18ch; }
+.big .actions :global(.btn) { background: var(--signal-ink); color: var(--ink); }
+.big .actions :global(.btn.ghost) { background: rgba(0, 0, 0, .14); color: var(--signal-ink); }
+.big .more { color: var(--signal-ink); opacity: .75; font-weight: 600; }

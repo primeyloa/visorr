@@ -28,8 +28,8 @@ export default async function PromptPage() {
   ]);
   return (
     <div>
-      <h1>Daily prompt</h1>
-      <PromptCard prompt={prompt} streak={streak} />
+      <h1 className="sr-only">Daily prompt</h1>
+      <PromptCard prompt={prompt} streak={streak} big />
       <h2>Answers</h2>
       {answers.length === 0 ? (
         <div className="empty"><p>No answers yet. Yours could be first.</p></div>

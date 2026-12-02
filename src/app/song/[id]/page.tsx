@@ -8,6 +8,7 @@ import PlayInSpotify from "@/components/play-in-spotify";
 import StoryFooter from "@/components/story-footer";
 import { listenLinks } from "@/lib/odesli";
 import s from "./song.module.css";
+import { big } from "@/components/art";
 
 export const dynamic = "force-dynamic";
 
@@ -44,15 +45,18 @@ export default async function SongPage({ params }: { params: Promise<{ id: strin
   return (
     <div>
       <AutoPlay track={{ id: song.song_id, title: song.title, artist: song.artist, art_url: song.art_url, preview_url: song.preview_url }} />
-      <header className={s.head}>
-        <Cover track={{ id: song.song_id, title: song.title, artist: song.artist, art_url: song.art_url, preview_url: song.preview_url }} px={400} />
+      <section className="stage m-hero song-hero">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {song.art_url && <img className="bg" src={big(song.art_url, 300)!} alt="" />}
+        <span className="shade" />
         <div>
+          <p className="who">{rows.length} {rows.length === 1 ? "Story" : "Stories"}</p>
           <h1>{song.title}</h1>
-          <p className="muted" style={{ margin: 0 }}>{song.artist}{song.album ? ` · ${song.album}` : ""}</p>
-          <p className="muted" style={{ margin: 0 }}>{rows.length} {rows.length === 1 ? "Story" : "Stories"}</p>
+          <p className="song-by">{song.artist}{song.album ? ` · ${song.album}` : ""}</p>
           <PlayInSpotify title={song.title} artist={song.artist} />
         </div>
-      </header>
+        <Cover track={{ id: song.song_id, title: song.title, artist: song.artist, art_url: song.art_url, preview_url: song.preview_url }} px={1000} />
+      </section>
 
       {links && (
         <div className={s.links}>
