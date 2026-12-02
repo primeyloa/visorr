@@ -41,6 +41,7 @@ export default async function Profile({ params }: { params: Promise<{ username: 
             <span className="avatar" style={{ background: profile.color }}>{profile.username[0].toUpperCase()}</span>
             <div>
               <h1>@{profile.username}</h1>
+              {mine && me.state === "ready" && me.isAdmin && <p className="muted"><strong>Admin</strong> · no limits, can remove anything</p>}
               {profile.bio && <p className="muted">{profile.bio}</p>}
               <p className="muted">
                 {profile.story_count} {profile.story_count === 1 ? "Story" : "Stories"}

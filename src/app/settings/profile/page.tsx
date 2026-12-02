@@ -21,7 +21,7 @@ export default async function EditProfile({ searchParams }: { searchParams: Prom
     console.error("rename status read failed", error);
     return <div className="error">Could not load your profile. Refresh to try again.</div>;
   }
-  const st = renameStatus(me.username, data?.username_changed_at);
+  const st = renameStatus(me.username, data?.username_changed_at, new Date(), me.isAdmin);
   const [sp, { spotify }] = await Promise.all([linkState(), searchParams]);
   return (
     <div className="stack">

@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { COLORS, GENRES, USERNAME_RE } from "@/lib/profile/constants";
 import { formatDate, renameStatus } from "@/lib/profile/rename";
+import { viewerIsAdmin } from "@/lib/admin/server";
 
 const waitMsg = (d: Date) => `You can change your name again on ${formatDate(d)}`;
 
@@ -32,7 +33,7 @@ export async function POST(request: NextRequest) {
   if (cur?.username) {
     const renaming = username !== cur.username;
     if (renaming) {
-      const st = renameStatus(cur.username, cur.username_changed_at);
+      const st = renameStatus(cur.username, cur.username_changed_at, new Date(), await viewerIsAdmin(supabase, user.id));
       if (!st.allowed) return NextResponse.json({ error: waitMsg(st.nextAt), next_change_at: st.nextAt.toISOString() }, { status: 429 });
     }
     const patch: Record<string, unknown> = {};

@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { viewerIsAdmin } from "@/lib/admin/server";
 import { KINDS, type Kind, type Social } from "./constants";
 
 /** Reaction counts, comment count and the viewer's own reaction for up to 100 Stories. Works signed out. */
@@ -7,8 +8,9 @@ export async function loadSocial(ids: string[]): Promise<Record<string, Social>>
   const { data: { user } } = await supabase.auth.getUser();
   const { data, error } = await supabase.rpc("story_social", { p_ids: ids });
   if (error) throw new Error(error.message);
+  const admin = user ? await viewerIsAdmin(supabase, user.id) : false;
   const out: Record<string, Social> = {};
-  for (const id of ids) out[id] = { counts: {}, comments: 0, mine: null, signedIn: !!user };
+  for (const id of ids) out[id] = { counts: {}, comments: 0, mine: null, signedIn: !!user, admin };
   for (const r of (data ?? []) as { story_id: string; kind: string | null; n: number; comments: number }[]) {
     const o = out[r.story_id];
     if (!o) continue;
