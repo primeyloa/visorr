@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { dnaBars, dnaName } from "@/lib/profile/dna";
+import { publicPrefs } from "@/lib/settings/data";
 import { loadProfile, loadStories, loadStreak, USERNAME_RE } from "@/lib/profile/data";
 
 export const alt = "Visorr profile";
@@ -14,7 +15,8 @@ export default async function Image({ params }: { params: Promise<{ username: st
   const [profile, stories, streak] = ok
     ? await Promise.all([loadProfile(username).catch(() => null), loadStories(username, 60).catch(() => []), loadStreak(username)])
     : [null, [], 0];
-  const bars = dnaBars(stories.map((s) => s.genre), 4);
+  const showDna = ok ? (await publicPrefs(username)).showDna : true; // Settings > Privacy
+  const bars = showDna ? dnaBars(stories.map((s) => s.genre), 4) : [];
   const color = profile?.color ?? "#a78bfa";
   return new ImageResponse(
     (
@@ -27,7 +29,7 @@ export default async function Image({ params }: { params: Promise<{ username: st
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", fontSize: 76, fontWeight: 800 }}>{profile ? `@${profile.username}` : "Visorr"}</div>
             <div style={{ display: "flex", fontSize: 34, opacity: 0.8 }}>
-              {profile ? `${dnaName(bars)} · ${profile.story_count} Stories${streak > 0 ? ` · ${streak} day streak` : ""}` : "Show off your taste."}
+              {profile ? `${showDna ? `${dnaName(bars)} · ` : ""}${profile.story_count} Stories${streak > 0 ? ` · ${streak} day streak` : ""}` : "Show off your taste."}
             </div>
           </div>
         </div>

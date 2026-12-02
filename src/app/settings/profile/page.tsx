@@ -5,6 +5,7 @@ import { formatDate, renameStatus } from "@/lib/profile/rename";
 import { linkState } from "@/lib/spotify/api";
 import { notice } from "@/lib/spotify/pure";
 import RenameForm from "./form";
+import Details from "./details";
 import SpotifyLink from "./spotify-link";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +17,7 @@ export default async function EditProfile({ searchParams }: { searchParams: Prom
   if (me.state === "error") return <div className="error">Could not load your profile. Refresh to try again.</div>;
 
   const supabase = await createClient();
-  const { data, error } = await supabase.from("profiles").select("username_changed_at").eq("id", me.id).maybeSingle();
+  const { data, error } = await supabase.from("profiles").select("username_changed_at, color, fav_genres, bio").eq("id", me.id).maybeSingle();
   if (error) {
     console.error("rename status read failed", error);
     return <div className="error">Could not load your profile. Refresh to try again.</div>;
@@ -26,6 +27,7 @@ export default async function EditProfile({ searchParams }: { searchParams: Prom
   return (
     <div className="stack">
       <RenameForm current={me.username} lockedUntil={st.allowed ? null : formatDate(st.nextAt)} />
+      <Details username={me.username} color={data?.color ?? me.color} genres={data?.fav_genres ?? []} bio={data?.bio ?? ""} />
       <SpotifyLink setup={sp.setup} linked={sp.linked} name={sp.name} notice={notice(spotify)} />
     </div>
   );
