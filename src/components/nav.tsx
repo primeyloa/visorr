@@ -21,6 +21,7 @@ export default async function Nav() {
         <Link href="/hum">Hum</Link>
         <Link href="/monster">Monster</Link>
         <Link href="/genre/lab">Genre Lab</Link>
+        <Link href="/seance">Séance</Link>
         <NavMoreSlot />
       </div>
       <NavBellSlot />
