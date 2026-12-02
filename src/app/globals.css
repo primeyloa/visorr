@@ -333,3 +333,5 @@ button.danger:hover { background: var(--danger); color: #000; transform: none; }
 .seance-row button { background: var(--s3); color: var(--ink); }
 .seance-row button:hover { background: var(--ink); color: var(--signal-ink); }
 .seance-list > li:first-child button { background: var(--signal); color: var(--signal-ink); }
+.lab-form { margin-bottom: 2rem; }
+section[aria-label="Pairs to try"] { margin-top: 2rem; }
