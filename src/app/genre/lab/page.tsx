@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { genreCounts, loadHybrid } from "@/lib/genre-lab/data";
 import { Rail, Tile } from "@/components/media";
@@ -50,6 +51,7 @@ export default async function GenreLab({ searchParams }: Props) {
                 <p className="who">{a} x {b}</p>
                 <h2>{h.name}</h2>
                 <p className="muted">{h.shared.length ? `Shared artists: ${h.shared.join(", ")}` : "No shared artists"}</p>
+                <Link href={`/rooms?name=${encodeURIComponent(h.name.slice(0, 40))}#start`} className="btn">Start a room</Link>
               </div>
             </section>
             <Rail label="The hybrid mix">
