@@ -3,6 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 const P = await import("./play.ts");
 const R = await import("../rooms/picker.ts");
+const S = await import("../select-menu.ts");
 const ID = "4uLU6hMCjMI75M1A2tKUQC";
 
 test("cleanQuery trims, collapses, bounds", () => {
@@ -63,9 +64,9 @@ test("room picker grouping, filter, typeahead", () => {
   const g = R.groupRooms(rooms);
   assert.deepEqual(g.map((x) => x.title), ["Feed", "Genre rooms", "Your rooms"]);
   assert.deepEqual(R.groupRooms([]).map((x) => x.title), ["Feed"]);
-  const f = R.filterGroups(g, "cr");
+  const f = S.filterGroups(g, "cr");
   assert.deepEqual(f.flatMap((x) => x.options.map((o) => o.value)), ["", "my-crew"]);
-  assert.equal(R.filterGroups(g, " ").length, 3);
-  assert.equal(R.typeahead(["Just the feed", "Rap", "Pop"], "p", 0), 2);
-  assert.equal(R.typeahead(["Just the feed", "Rap", "Pop"], "z", 0), -1);
+  assert.equal(S.filterGroups(g, " ").length, 3);
+  assert.equal(S.typeahead(["Just the feed", "Rap", "Pop"], "p", 0), 2);
+  assert.equal(S.typeahead(["Just the feed", "Rap", "Pop"], "z", 0), -1);
 });

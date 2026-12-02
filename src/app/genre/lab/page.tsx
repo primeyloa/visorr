@@ -6,6 +6,7 @@ import { Rail, Tile } from "@/components/media";
 import { getMe } from "@/lib/profile/data";
 import { loadLabSuggestions } from "@/lib/suggest/data";
 import { big } from "@/components/art";
+import GenrePair from "./pair";
 
 export const dynamic = "force-dynamic";
 type Props = { searchParams: Promise<{ a?: string | string[]; b?: string | string[] }> };
@@ -31,17 +32,7 @@ export default async function GenreLab({ searchParams }: Props) {
         <p className="muted">Pick two genres. Get one hybrid.</p>
       </header>
       <form action="/genre/lab" className="stack lab-form">
-        <div className="row">
-          <select name="a" defaultValue={a} required aria-label="First genre">
-            <option value="" disabled>First genre</option>
-            {genres.map((g) => <option key={g.genre} value={g.genre}>{g.genre}</option>)}
-          </select>
-          <select name="b" defaultValue={b} required aria-label="Second genre">
-            <option value="" disabled>Second genre</option>
-            {genres.map((g) => <option key={g.genre} value={g.genre}>{g.genre}</option>)}
-          </select>
-        </div>
-        <button type="submit">Stitch hybrid</button>
+        <GenrePair genres={genres} a={a} b={b} />
       </form>
       {ideas && ideas.pairs.length > 0 && (
         <section className="stack" aria-label="Pairs to try">
