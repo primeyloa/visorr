@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import type { Social } from "@/lib/social/constants";
 import Comments from "./comments";
@@ -41,6 +42,14 @@ const EMPTY: Social = { counts: {}, comments: 0, mine: null, signedIn: false };
 export default function StoryFooter({ storyId }: { storyId: string }) {
   const [social, setSocial] = useState<Social>(EMPTY);
   const [open, setOpen] = useState(false);
+  const router = useRouter();
+
+  async function removeStory() {
+    if (!confirm("Remove this Story for everyone?")) return;
+    const res = await fetch(`/api/stories/${storyId}`, { method: "DELETE" });
+    if (res.ok) router.refresh();
+    else alert("Could not remove");
+  }
 
   useEffect(() => {
     let live = true;
@@ -61,6 +70,7 @@ export default function StoryFooter({ storyId }: { storyId: string }) {
         <button type="button" className={s.toggle} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           💬 {n === 0 ? "Comment" : n === 1 ? "1 comment" : `${n} comments`}
         </button>
+        {social.admin && <button type="button" className="danger" onClick={removeStory}>Remove</button>}
       </div>
       {open && <Comments storyId={storyId} signedIn={social.signedIn} onCount={onCount} />}
     </div>

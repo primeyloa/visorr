@@ -36,7 +36,7 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
         <p className={s.badge}>{room.kind === "genre" ? "Genre room" : room.creator ? `Room by @${room.creator}` : "Room"}</p>
         <h1>{room.name}</h1>
         <p className="muted">{room.member_count} {room.member_count === 1 ? "member" : "members"}</p>
-        <RoomActions slug={room.slug} signedIn={signedIn} isMember={room.is_member} isOwner={room.is_owner} />
+        <RoomActions slug={room.slug} signedIn={signedIn} isMember={room.is_member} isOwner={room.is_owner} isAdmin={me.state === "ready" && me.isAdmin} />
         {room.is_member && <p><Link href={`/search?room=${room.slug}`} className="btn">Post a song into this room</Link></p>}
         {!room.is_member && <p className="muted">Join to post a song here. Anyone can read.</p>}
       </section>

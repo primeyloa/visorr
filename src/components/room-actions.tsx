@@ -6,14 +6,14 @@ import { useRouter } from "next/navigation";
 type Action = "join" | "leave" | "delete";
 
 /** Join / leave for everyone, delete for the creator. Signed-out visitors go to login. */
-export default function RoomActions({ slug, signedIn, isMember, isOwner }: { slug: string; signedIn: boolean; isMember: boolean; isOwner: boolean }) {
+export default function RoomActions({ slug, signedIn, isMember, isOwner, isAdmin = false }: { slug: string; signedIn: boolean; isMember: boolean; isOwner: boolean; isAdmin?: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
 
   async function run(action: Action) {
     if (!signedIn) return router.push("/login");
-    if (action === "delete" && !confirm("Delete this room? Its Stories stay on the feed.")) return;
+    if (action === "delete" && !confirm(isOwner ? "Delete this room? Its Stories stay on the feed." : "Remove this room? Its Stories stay on the feed.")) return;
     setBusy(true);
     setMsg("");
     try {
@@ -42,6 +42,7 @@ export default function RoomActions({ slug, signedIn, isMember, isOwner }: { slu
         <button disabled={busy} onClick={() => run("join")}>Join</button>
       )}
       {isOwner && <button className="danger" disabled={busy} onClick={() => run("delete")}>Delete room</button>}
+      {isAdmin && !isOwner && <button className="danger" disabled={busy} onClick={() => run("delete")}>Remove</button>}
       {msg && <p className="error" role="alert">{msg}</p>}
     </div>
   );
