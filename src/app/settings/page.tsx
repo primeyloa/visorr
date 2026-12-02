@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bell, Compass, Disc3, Ghost, FlaskConical, Headphones, Mic, MoonStar, PenLine, Shield, Sparkles, SquarePlus, Tags, Trophy, UserRound, Users, Wand2, Lock, Radio, Skull, ChevronRight, type LucideIcon } from "lucide-react";
+import { Bell, Compass, Disc3, Ghost, FlaskConical, Headphones, Mic, MoonStar, PenLine, Shield, Sparkles, SquarePlus, Tags, Trophy, UserRound, Users, Wand2, Lock, Radio, Skull, ChevronRight, Share2, type LucideIcon } from "lucide-react";
 import { getMe } from "@/lib/profile/data";
 import { linkState } from "@/lib/spotify/api";
 import { loadSettings } from "@/lib/settings/data";
+import { loadMine } from "@/lib/spotify/shared";
+import { asOf } from "@/lib/spotify/share";
 import Toggles from "./toggles";
 import SuggestReset from "./suggest-reset";
 import PlaybackSettings from "./playback";
 import Danger from "./danger";
+import ShareTaste from "./share-taste";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Settings - Visorr" };
@@ -28,7 +31,7 @@ export default async function Settings() {
   if (me.state === "new") redirect("/welcome");
   if (me.state === "error") return <div className="error">Could not load your settings. Refresh to try again.</div>;
 
-  const [settings, sp] = await Promise.all([loadSettings(me.id), linkState()]);
+  const [settings, sp, mine] = await Promise.all([loadSettings(me.id), linkState(), loadMine(me.id)]);
   const go: { href: string; label: string; icon: LucideIcon }[] = [
     { href: `/u/${me.username}`, label: "My profile", icon: UserRound },
     { href: `/u/${me.username}/wrapped`, label: "My Wrapped", icon: Sparkles },
@@ -44,9 +47,10 @@ export default async function Settings() {
     { href: "/prompt", label: "Prompt", icon: PenLine },
     { href: "/rooms", label: "Rooms", icon: Users },
     { href: "/spotify", label: "Search Spotify", icon: Headphones },
+    { href: `/u/${me.username}/taste`, label: "Share my taste", icon: Share2 },
   ];
   const sections = [
-    ["s-go", "Everything"], ["s-profile", "Profile"], ["s-spotify", "Spotify"], ["s-notify", "Notifications"],
+    ["s-go", "Everything"], ["s-profile", "Profile"], ["s-spotify", "Spotify"], ["s-share", "Share taste"], ["s-notify", "Notifications"],
     ["s-privacy", "Privacy"], ["s-suggest", "Suggestions"], ["s-play", "Playback"], ["s-data", "Your data"],
   ];
   return (
@@ -82,6 +86,11 @@ export default async function Settings() {
             <p><Link href="/settings/spotify" className="btn ghost">{sp.linked ? "Manage Spotify" : "Set up Spotify"}<ChevronRight aria-hidden="true" size={18} /></Link></p>
           </section>
 
+          <section className="card" aria-labelledby="s-share">
+            <Head id="s-share" icon={Share2} title="Share my Spotify taste" />
+            <ShareTaste linked={sp.linked} on={!!mine} asOf={mine ? asOf(mine.updatedAt) : ""} username={me.username} />
+          </section>
+
           <section className="card" aria-labelledby="s-notify">
             <Head id="s-notify" icon={Bell} title="Notifications" />
             <p className="muted">A type you turn off is not created for you at all. <Link href="/notifications">See your notifications</Link></p>
@@ -96,6 +105,7 @@ export default async function Settings() {
 
           <section className="card" aria-labelledby="s-privacy">
             <Head id="s-privacy" icon={Lock} title="Privacy" />
+            <p className="muted">Your shared Spotify taste is also hidden while you leave yourself out of Taste Monster matches.</p>
             <p className="muted">Hiding removes it from your profile page, your Wrapped page and share cards. It is not a full block: your Stories and direct links (such as a Taste Monster link) stay public. You still see your own Wrapped and Taste DNA.</p>
             <Toggles initial={settings} items={[
               { key: "hide_wrapped", label: "Hide my Wrapped (page and share card)" },

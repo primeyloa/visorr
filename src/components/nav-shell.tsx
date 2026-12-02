@@ -108,6 +108,7 @@ export default function NavShell({ signedIn, isNew, username, color, isAdmin, be
     <>
       <Link href={`/u/${username}`}><UserRound aria-hidden="true" />Profile</Link>
       <Link href={`/u/${username}/wrapped`}><Sparkles aria-hidden="true" />Wrapped</Link>
+      <Link href={`/u/${username}/taste`}><Headphones aria-hidden="true" />My taste</Link>
       <Link href="/settings"><Settings aria-hidden="true" />Settings</Link>
       {isAdmin && <Link href="/admin"><Shield aria-hidden="true" />Admin</Link>}
       <LogoutButton />

@@ -352,3 +352,35 @@ button.danger svg { width: 16px; height: 16px; }
 }
 @keyframes rp-up { from { transform: translateY(40px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .rp-pop, .rp-chev { animation: none; transition: none; } }
+
+/* ---- Spotify taste card (private "Your Spotify" and public "Spotify taste" share this) ---- */
+.card.taste { padding: 24px; gap: 20px; border-radius: 18px; }
+.taste-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; }
+.taste-asof { font-size: .85rem; color: var(--ink-3); }
+.taste-asof.old { color: var(--signal); }
+.taste-block { display: grid; gap: 12px; }
+.taste-block h3 { font: 600 .8rem var(--text); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.taste-artists { display: flex; flex-wrap: wrap; gap: 10px; padding: 0; margin: 0; list-style: none; }
+.taste-artists li { display: inline-flex; align-items: center; gap: 10px; padding: 5px 16px 5px 5px; border-radius: 999px; background: var(--s2); box-shadow: inset 0 0 0 1px var(--card-line); font-weight: 600; transition: transform .2s var(--ease), background .2s; }
+.taste-artists li:hover { transform: translateY(-2px); background: var(--s3); }
+.taste-artists img, .taste-artists .taste-ph { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: none; }
+.taste-ph { display: grid; place-items: center; background: var(--s3); color: var(--ink-2); font-weight: 700; }
+.taste-ph.sq { border-radius: 10px; width: 48px; height: 48px; }
+.taste-tracks { display: grid; gap: 6px; padding: 0; margin: 0; list-style: none; }
+.taste-tracks li { display: grid; grid-template-columns: 1.6rem 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-radius: 14px; transition: background .2s; }
+.taste-tracks li:hover { background: var(--s2); }
+.taste-tracks img { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; }
+.taste-n { text-align: center; font: 700 .95rem var(--display); color: var(--ink-3); }
+.taste-t { display: grid; min-width: 0; line-height: 1.3; }
+.taste-t > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.taste-tracks .spl { margin: 0; }
+.taste-genres { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; list-style: none; }
+.taste-genres li { padding: 6px 14px; border-radius: 999px; background: var(--s2); box-shadow: inset 0 0 0 1px var(--card-line); font-size: .9rem; color: var(--ink-2); }
+.taste-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.taste-own { font-size: .9rem; }
+@media (max-width: 480px) { .taste-tracks li { grid-template-columns: 1.2rem 44px minmax(0, 1fr) auto; gap: 10px; } .taste-tracks img { width: 44px; height: 44px; } .taste-tracks .spl { grid-column: 3; grid-row: 2; justify-self: start; } .taste-n, .taste-tracks img, .taste-tracks .taste-ph { grid-row: 1 / span 2; } }
+@media (prefers-reduced-motion: reduce) { .taste-artists li, .taste-tracks li { transition: none; } .taste-artists li:hover { transform: none; } }
+
+/* Admin lists: rows were bare flat rectangles with no padding */
+.stack > li.glass.row { padding: 14px 18px; gap: 12px; border-radius: 14px; list-style: none; }
+.stack:has(> li.glass.row) { padding: 0; margin: 0; gap: 10px; list-style: none; }

@@ -5,6 +5,9 @@ import DeleteStory from "@/components/delete-story";
 import DnaBars from "@/components/dna-bars";
 import ProfileActions from "@/components/profile-actions";
 import SpotifyBlock from "@/components/spotify-block";
+import TasteCard from "@/components/taste-card";
+import { asOf, isStale } from "@/lib/spotify/share";
+import { loadShared } from "@/lib/spotify/shared";
 import StoryFooter from "@/components/story-footer";
 import { Tile } from "@/components/media";
 import { big } from "@/components/art";
@@ -25,7 +28,7 @@ export default async function Profile({ params }: { params: Promise<{ username: 
 
   const profile = await loadProfile(username);
   if (!profile) notFound();
-  const [stories, streak, me, prefs] = await Promise.all([loadStories(username, 60), loadStreak(username), getMe(), publicPrefs(username)]);
+  const [stories, streak, me, prefs, shared] = await Promise.all([loadStories(username, 60), loadStreak(username), getMe(), publicPrefs(username), loadShared(username)]);
 
   const mine = me.state === "ready" && me.username.toLowerCase() === profile.username.toLowerCase();
 
@@ -63,6 +66,15 @@ export default async function Profile({ params }: { params: Promise<{ username: 
       </section>
 
       {mine && me.state === "ready" && <SpotifyBlock userId={me.id} />}
+      {shared && !mine && (
+        <TasteCard snap={{ ...shared.snap, artists: shared.snap.artists.slice(0, 6), tracks: shared.snap.tracks.slice(0, 5) }} title="Spotify taste"
+          asOf={asOf(shared.updatedAt)} stale={isStale(shared.updatedAt)} note={`@${profile.username} chose to share this.`}>
+          <div className="taste-actions">
+            <Link href={`/u/${profile.username}/taste`} className="btn ghost">See all and share</Link>
+            {me.state === "ready" && <Link href={`/monster/${me.username}/${profile.username}`} className="btn ghost">Compare taste</Link>}
+          </div>
+        </TasteCard>
+      )}
 
       <h2>Stories</h2>
       {stories.length === 0 ? (

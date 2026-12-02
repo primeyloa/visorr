@@ -19,7 +19,7 @@ const HELP: Record<string, string> = {
 };
 
 const DOES = ["Reads your top artists, top tracks and recently played songs (read-only)", "Tunes the songs we suggest to you", "Shows your top artists on your own profile"];
-const DOES_NOT = ["Post, like or follow for you", "Touch your playlists or playback", "Share your Spotify taste with anyone else", "Put your Spotify login in your browser (tokens stay on the server)"];
+const DOES_NOT = ["Post, like or follow for you", "Touch your playlists or playback", "Put your Spotify login in your browser (tokens stay on the server)"];
 
 export default async function SpotifyPage({ searchParams }: { searchParams: Promise<{ spotify?: string }> }) {
   const me = await getMe();
@@ -86,7 +86,7 @@ export default async function SpotifyPage({ searchParams }: { searchParams: Prom
           ))}
         </ol>
         <SpotifyLink setup={sp.setup} linked={sp.linked} name={sp.name} notice={null} />
-        {sp.linked && <p className="muted">Turn Spotify picks on or off in <Link href="/settings#s-suggest">Suggestions</Link>.</p>}
+        {sp.linked && <p className="muted">Turn Spotify picks on or off in <Link href="/settings#s-suggest">Suggestions</Link>. Your taste stays private unless you choose to <Link href="/settings#s-share">share it</Link>.</p>}
       </section>
     </div>
   );
