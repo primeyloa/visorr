@@ -319,3 +319,17 @@ button.danger:hover { background: var(--danger); color: #000; transform: none; }
 .reason-chip { display: inline-block; max-width: 100%; margin-top: .3rem; padding: .15rem .55rem; border-radius: 999px; background: var(--card, rgba(255,255,255,.06)); border: 1px solid var(--line, rgba(255,255,255,.12)); color: var(--ink-2); font-size: .75rem; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .source-tag { display: block; }
 .relink a { text-decoration: underline; }
+
+/* finishes, Dec 2 */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* song page: one big playable cover over its own blurred art */
+.song-hero h1 { font-size: clamp(2.2rem, 4.8vw, 4.25rem); overflow-wrap: anywhere; margin-bottom: .75rem; }
+.song-hero .song-by { margin: 0 0 1.5rem; font-size: 1.15rem; color: var(--ink-2); font-weight: 500; }
+.song-hero + div, .song-hero + h2 { margin-top: 2rem; }
+
+/* séance: rows sit on plain surface, one orange button (the top pick), the rest quiet */
+.seance-row { background: var(--s1); }
+.seance-row button { background: var(--s3); color: var(--ink); }
+.seance-row button:hover { background: var(--ink); color: var(--signal-ink); }
+.seance-list > li:first-child button { background: var(--signal); color: var(--signal-ink); }
