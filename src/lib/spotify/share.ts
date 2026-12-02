@@ -16,8 +16,9 @@ type RawTrack = { id?: string; name?: string; artists?: { name?: string }[]; alb
 
 const ID = /^[A-Za-z0-9]{10,32}$/;
 const text = (s: unknown, n = 120) => (typeof s === "string" ? s.trim().slice(0, n) : "");
-/** https only, bounded length. Anything else becomes null. */
-export const safeImg = (u: unknown): string | null => (typeof u === "string" && u.length <= 300 && /^https:\/\/[^\s"'<>]+$/.test(u) ? u : null);
+/** Only Spotify image hosts over https, bounded length. Anything else becomes null. */
+export const safeImg = (u: unknown): string | null =>
+  typeof u === "string" && u.length <= 300 && /^https:\/\/(i\.scdn\.co|mosaic\.scdn\.co|[a-z0-9-]+\.spotifycdn\.com)\/[^\s"'<>]*$/.test(u) ? u : null;
 const firstImg = (l?: Img[]) => (Array.isArray(l) ? safeImg(l.find((i) => i?.url)?.url) : null);
 
 /** Spotify's lists into a capped snapshot. Skips malformed rows. Genres are counted over every artist given, most common first. */

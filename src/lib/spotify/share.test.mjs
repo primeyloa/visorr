@@ -45,5 +45,16 @@ test("staleness: more than 30 days is stale", () => {
   assert.equal(isStale("2026-11-01T11:00:00Z", now), true);
   assert.equal(ageDays("garbage", now), 0);
   assert.equal(asOf("2026-12-02T12:00:00Z"), "2 Dec 2026");
-  assert.equal(safeImg("https://a/b.png"), "https://a/b.png");
+});
+
+test("safeImg allows only Spotify image hosts over https", () => {
+  assert.equal(safeImg("https://i.scdn.co/image/abc"), "https://i.scdn.co/image/abc");
+  assert.equal(safeImg("https://mosaic.scdn.co/640/x"), "https://mosaic.scdn.co/640/x");
+  for (const bad of ["https://evil.com/x.jpg", "https://i.scdn.co.evil.com/x", "https://i.scdn.co@evil.com/x", "http://i.scdn.co/x", "https://evil.com/?https://i.scdn.co/", null, 5]) assert.equal(safeImg(bad), null);
+});
+
+test("readSnapshot drops foreign image urls and trims names", () => {
+  const s = readSnapshot({ artists: [{ id: id(1), name: "  " + "n".repeat(300), img: "https://evil.com/t.gif" }], tracks: [], genres: [] });
+  assert.equal(s.artists[0].img, null);
+  assert.equal(s.artists[0].name.length, 120);
 });
