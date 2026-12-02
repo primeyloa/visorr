@@ -24,7 +24,7 @@
 .acts { display: flex; gap: .25rem; }
 .link { background: none; border: 0; color: var(--ink-2); padding: 0 .5rem; min-height: 44px; font-weight: 500; font-size: .85rem; cursor: pointer; }
 .link:hover { color: var(--signal); }
-.replies { list-style: none; margin: .25rem 0 0; padding: 0 0 0 .75rem; border-left: 2px solid var(--s3); display: grid; gap: .5rem; }
+.replies { list-style: none; margin: .25rem 0 0; padding: 0 0 0 .75rem; display: grid; gap: .5rem; }
 .form { display: flex; gap: .5rem; flex-wrap: wrap; align-items: flex-start; }
 .form input { flex: 1 1 12rem; min-height: 44px; }
 .form button { min-height: 44px; min-width: 44px; }
