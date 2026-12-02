@@ -4,6 +4,7 @@ import { artistId, artistTop, chart, deezerGenreId, relatedArtists } from "./dee
 import { freshPreview, genreCounts, genreTopSongs } from "@/lib/genre-lab/data";
 import { dnaBars } from "@/lib/profile/dna";
 import { linkState, spotifyTop } from "@/lib/spotify/api";
+import { loadSettings } from "@/lib/settings/data";
 import { artistWeights, genrePairs, pickForYou, type Group, type Song, type Taste } from "./rank";
 
 export type Suggestions = {
@@ -27,7 +28,7 @@ const spotifySongs: ExtraSource = async (id) => ((await spotifyTop(id))?.songs ?
 export const extraSources: ExtraSource[] = [spotifySongs];
 
 /** The viewer's own taste, read through their own session (RLS). A failed read counts as empty. */
-export async function loadTaste(userId: string): Promise<Taste> {
+export async function loadTaste(userId: string, useSpotify = true): Promise<Taste> {
   const db = await createClient();
   const [mine, react, follows, prof] = await Promise.all([
     db.from("stories").select(cols).eq("user_id", userId).order("created_at", { ascending: false }).limit(100),
@@ -41,8 +42,8 @@ export async function loadTaste(userId: string): Promise<Taste> {
     : { data: [] };
   const rows = (d: unknown) => ((d ?? []) as Joined[]).map((r) => toSong(one(r.songs)));
   const liked = ((react.data ?? []) as { stories: Joined | Joined[] | null }[]).map((r) => toSong(one(one(r.stories)?.songs ?? null)));
-  const extra = (await Promise.all(extraSources.map((f) => f(userId).catch(() => [] as Song[])))).flat();
-  const spGenres = [...new Set(((await spotifyTop(userId))?.genres ?? []).map((g) => g.toLowerCase()))].slice(0, 6);
+  const extra = (await Promise.all((useSpotify ? extraSources : []).map((f) => f(userId).catch(() => [] as Song[])))).flat();
+  const spGenres = [...new Set(((useSpotify ? await spotifyTop(userId) : null)?.genres ?? []).map((g) => g.toLowerCase()))].slice(0, 6);
   return {
     stories: compact(rows(mine.data)),
     liked: compact(liked),
@@ -71,7 +72,9 @@ async function suggest(me: Me, limit: number): Promise<Suggestions> {
   const fallback = async (): Promise<Suggestions> => ({ picks: (await chart(0, limit * 2)).slice(0, limit), because: null, personal: false });
   if (me.state !== "ready") return fallback();
   try {
-    const taste = await loadTaste(me.id);
+    const st = await loadSettings(me.id);
+    if (!st.suggest_personal) return fallback(); // Settings > Suggestions
+    const taste = await loadTaste(me.id, st.suggest_spotify);
     const weights = artistWeights(taste).slice(0, 3);
     if (!weights.length && !taste.favGenres.length) return fallback();
 
@@ -106,7 +109,8 @@ export async function loadLabSuggestions(me: Me): Promise<LabSuggestions> {
   let mine: string[] = [];
   let posted: Song[] = [];
   if (me.state === "ready") {
-    const t = await loadTaste(me.id).catch(() => null);
+    const st = await loadSettings(me.id);
+    const t = st.suggest_personal ? await loadTaste(me.id, st.suggest_spotify).catch(() => null) : null;
     if (t) {
       posted = t.stories;
       mine = [...dnaBars(t.stories.map((s) => s.genre), 4).map((b) => b.genre), ...t.favGenres];

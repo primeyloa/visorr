@@ -30,6 +30,7 @@ export default async function Nav() {
           <span className="avatar sm" style={{ background: me.color }}>{me.username[0].toUpperCase()}</span>
         </Link>
       )}
+      {me.state === "ready" && <Link href="/settings">Settings</Link>}
       {me.state === "new" && <Link href="/welcome">Finish setup</Link>}
       {signedIn ? <LogoutButton /> : <Link href="/login" className="cta">Log in</Link>}
     </nav>

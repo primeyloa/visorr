@@ -8,6 +8,7 @@ import SpotifyBlock from "@/components/spotify-block";
 import StoryFooter from "@/components/story-footer";
 import { Tile } from "@/components/media";
 import { big } from "@/components/art";
+import { publicPrefs } from "@/lib/settings/data";
 import { getMe, loadProfile, loadStories, loadStreak, USERNAME_RE } from "@/lib/profile/data";
 
 export const dynamic = "force-dynamic";
@@ -24,10 +25,12 @@ export default async function Profile({ params }: { params: Promise<{ username: 
 
   const profile = await loadProfile(username);
   if (!profile) notFound();
-  const [stories, streak, me] = await Promise.all([loadStories(username, 60), loadStreak(username), getMe()]);
+  const [stories, streak, me, prefs] = await Promise.all([loadStories(username, 60), loadStreak(username), getMe(), publicPrefs(username)]);
 
   const mine = me.state === "ready" && me.username.toLowerCase() === profile.username.toLowerCase();
 
+  const showDna = prefs.showDna || mine;
+  const showWrapped = prefs.showWrapped || mine;
   const lead = stories.find((s) => s.art_url);
 
   return (
@@ -51,11 +54,12 @@ export default async function Profile({ params }: { params: Promise<{ username: 
           </header>
           <div className="row">
             {mine && <Link href="/search" className="btn">Post a song</Link>}
-            <Link href={`/u/${profile.username}/wrapped`} className="btn ghost">Wrapped</Link>
+            {showWrapped && <Link href={`/u/${profile.username}/wrapped`} className="btn ghost">Wrapped</Link>}
+            {mine && <Link href="/settings" className="btn ghost">Settings</Link>}
             <ProfileActions username={profile.username} />
           </div>
         </div>
-        <div className="glass dna-panel"><DnaBars genres={stories.map((s) => s.genre)} /></div>
+        {showDna && <div className="glass dna-panel"><DnaBars genres={stories.map((s) => s.genre)} /></div>}
       </section>
 
       {mine && me.state === "ready" && <SpotifyBlock userId={me.id} />}

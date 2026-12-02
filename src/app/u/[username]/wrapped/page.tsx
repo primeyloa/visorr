@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { USERNAME_RE } from "@/lib/profile/data";
+import { publicPrefs } from "@/lib/settings/data";
+import { getMe, USERNAME_RE } from "@/lib/profile/data";
 import { loadWrapped, parsePeriod, UNLOCK_AT, type Wrapped } from "@/lib/profile/wrapped";
 import s from "./wrapped.module.css";
 
@@ -30,6 +31,16 @@ export default async function WrappedPage({ params, searchParams }: Props) {
   const { username: raw } = await params;
   const username = raw.toLowerCase();
   if (!USERNAME_RE.test(username)) notFound();
+  const [prefs, me] = await Promise.all([publicPrefs(username), getMe()]);
+  if (!prefs.showWrapped && !(me.state === "ready" && me.username.toLowerCase() === username)) {
+    return (
+      <div>
+        <h1>@{username}&apos;s Wrapped</h1>
+        <p className="muted">This person keeps their Wrapped private.</p>
+        <p><Link href={`/u/${username}`}>Back to profile</Link></p>
+      </div>
+    );
+  }
   const asked = (await searchParams).p;
   let period = parsePeriod(asked);
   let w = await loadWrapped(username, period); // throws on DB errors -> 500

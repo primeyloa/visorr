@@ -21,6 +21,9 @@ export async function POST(request: NextRequest) {
     ? [...new Set<string>(body.fav_genres)].filter((g) => GENRES.includes(g)).slice(0, 5)
     : null;
 
+  // bio: optional, trimmed, max 160 characters, no control characters. "" clears it.
+  const bio: string | null = typeof body?.bio === "string" && !/[\u0000-\u001f\u007f]/.test(body.bio) && body.bio.trim().length <= 160 ? body.bio.trim() : null;
+
   const { data: cur, error: readError } = await supabase
     .from("profiles").select("username, username_changed_at").eq("id", user.id).maybeSingle();
   if (readError) {
@@ -40,6 +43,7 @@ export async function POST(request: NextRequest) {
     if (renaming) patch.username = username;
     if (color) patch.color = color;
     if (genres) patch.fav_genres = genres;
+    if (bio !== null) patch.bio = bio === "" ? null : bio;
     if (Object.keys(patch).length) {
       const { error } = await supabase.from("profiles").update(patch).eq("id", user.id);
       if (error) {

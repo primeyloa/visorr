@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { USERNAME_RE } from "@/lib/profile/data";
+import { publicPrefs } from "@/lib/settings/data";
 import { loadWrapped } from "@/lib/profile/wrapped";
 
 export const alt = "Visorr Wrapped";
@@ -10,7 +11,8 @@ export const dynamic = "force-dynamic";
 // The share image shows all-time numbers: a link has no way to say "month".
 export default async function Image({ params }: { params: Promise<{ username: string }> }) {
   const username = (await params).username.toLowerCase();
-  const w = USERNAME_RE.test(username) ? await loadWrapped(username, "all").catch(() => null) : null;
+  const hidden = USERNAME_RE.test(username) && !(await publicPrefs(username)).showWrapped; // Settings > Privacy
+  const w = USERNAME_RE.test(username) && !hidden ? await loadWrapped(username, "all").catch(() => null) : null;
   const ready = w && !w.locked;
   const stat = (big: string, label: string) => (
     <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>

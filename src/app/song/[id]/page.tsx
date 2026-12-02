@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import AutoPlay from "@/components/autoplay";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient as createAnon } from "@supabase/supabase-js";
@@ -41,6 +42,7 @@ export default async function SongPage({ params }: { params: Promise<{ id: strin
 
   return (
     <div>
+      <AutoPlay track={{ id: song.song_id, title: song.title, artist: song.artist, art_url: song.art_url, preview_url: song.preview_url }} />
       <header className={s.head}>
         <Cover track={{ id: song.song_id, title: song.title, artist: song.artist, art_url: song.art_url, preview_url: song.preview_url }} px={400} />
         <div>
