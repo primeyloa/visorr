@@ -26,7 +26,7 @@ function SearchInner() {
   const params = useSearchParams();
   const promptDay = parseDay(params.get("prompt"));
   const [room, setRoom] = useState(cleanRoomSlug(params.get("room")) ?? "");
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState((params.get("q") ?? "").slice(0, 100));
   const [results, setResults] = useState<Song[]>([]);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState("");
@@ -35,6 +35,13 @@ function SearchInner() {
   const [sug, setSug] = useState<Suggest | null>(null);
 
   // Suggestions are a bonus: any failure just shows nothing.
+  // /search?q=... (from "Post this song" on /spotify) runs that search once.
+  useEffect(() => {
+    const first = (params.get("q") ?? "").trim().slice(0, 100);
+    if (first) void search(undefined, first);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     fetch("/api/suggest").then((r) => r.json()).then(setSug).catch(() => {});
   }, []);
@@ -47,12 +54,12 @@ function SearchInner() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  async function search(e: React.FormEvent) {
-    e.preventDefault();
+  async function search(e?: React.FormEvent, text = q) {
+    e?.preventDefault();
     setBusy(true);
     setMsg("");
     try {
-      const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+      const res = await fetch(`/api/search?q=${encodeURIComponent(text)}`);
       const data = await res.json();
       setResults(data.results ?? []);
       if (!res.ok) setMsg("Search failed. Please try again.");
@@ -93,6 +100,7 @@ function SearchInner() {
           ))}
         </Rail>
       )}
+      <p className="muted"><Link href="/spotify">Search Spotify instead</Link></p>
       {!searched && sug?.spotify === "available" && (
         <p className="muted"><a href="/settings/spotify">Link Spotify</a> to tune these picks to your listening.</p>
       )}
