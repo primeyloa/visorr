@@ -1,6 +1,7 @@
 // Pure Spotify helpers. No imports, so plain node can test them.
 
-export const SCOPE = "user-top-read";
+// Both are read-only. "user-read-recently-played" was added for smart picks; links made before it need a re-link.
+export const SCOPE = "user-top-read user-read-recently-played";
 export const COOKIE = "spotify_pkce";
 
 type Img = { url?: string };
@@ -12,6 +13,8 @@ export type SpTaste = {
   genres: string[]; // artist genres, one entry per artist genre, best artist first
   artists: { name: string; img: string | null }[];
   tracks: { title: string; artist: string; img: string | null }[];
+  recent: SpSong[]; // recently played tracks, newest first
+  relink: boolean; // true when Spotify refused recently-played (the link predates that scope)
 };
 
 /** Redirect URI Spotify must have on file. Local hosts always map to http://127.0.0.1:<port>
@@ -70,7 +73,7 @@ export const notice = (code: string | null | undefined): Notice | null => (code 
 const img = (l?: Img[]) => l?.find((i) => i.url)?.url ?? null;
 
 /** Spotify's top artists and tracks into our shapes. Skips malformed rows. */
-export function mapTop(artists: SpArtist[] = [], tracks: SpTrack[] = []): SpTaste {
+export function mapTop(artists: SpArtist[] = [], tracks: SpTrack[] = [], recent: SpTrack[] | null = []): SpTaste {
   const A = artists.filter((a) => a?.id && a.name);
   const T = tracks.filter((t) => t?.id && t.name && t.artists?.[0]?.name);
   const genreOf = new Map(A.map((a) => [a.name.toLowerCase(), a.genres?.[0] ?? null]));
@@ -83,6 +86,11 @@ export function mapTop(artists: SpArtist[] = [], tracks: SpTrack[] = []): SpTast
   ];
   return {
     songs,
+    recent: (recent ?? []).filter((t) => t?.id && t.name && t.artists?.[0]?.name).map((t) => ({
+      id: `sp:${t.id}`, title: t.name, artist: t.artists![0].name, art_url: img(t.album?.images), preview_url: null,
+      genre: genreOf.get(t.artists![0].name.toLowerCase()) ?? null,
+    })),
+    relink: recent === null,
     genres: A.flatMap((a) => (a.genres ?? []).slice(0, 2)),
     artists: A.slice(0, 8).map((a) => ({ name: a.name, img: img(a.images) })),
     tracks: T.slice(0, 8).map((t) => ({ title: t.name, artist: t.artists![0].name, img: img(t.album?.images) })),

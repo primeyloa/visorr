@@ -8,10 +8,11 @@ import { Rail, Tile } from "@/components/media";
 import RoomPicker from "@/components/room-picker";
 import { cleanRoomSlug } from "@/lib/rooms/rules";
 import EmojiInput from "@/components/emoji-input";
+import { ReasonChip, RelinkNote } from "@/components/picks";
 
-type Song = { id: string; title: string; artist: string; album: string; art_url: string; preview_url: string };
+type Song = { id: string; title: string; artist: string; album: string; art_url: string; preview_url: string; sources?: string[]; reason?: { kind: string; label: string } };
 
-type Suggest = { picks: Song[]; because: { artist: string; songs: Song[] } | null; personal: boolean; spotify?: "linked" | "available" };
+type Suggest = { picks: Song[]; because: { artist: string; songs: Song[] } | null; personal: boolean; spotify?: "linked" | "available"; relink?: boolean };
 
 export default function Search() {
   return (
@@ -96,7 +97,7 @@ function SearchInner() {
       {!searched && sug && sug.picks.length > 0 && (
         <Rail label={sug.personal ? "Picked for you" : "Popular right now"}>
           {sug.picks.map((s) => (
-            <Tile key={s.id} track={s}><button type="button" onClick={() => choose(s)}>Pick</button></Tile>
+            <Tile key={s.id} track={s}><ReasonChip reason={s.reason} /><button type="button" onClick={() => choose(s)}>Pick</button></Tile>
           ))}
         </Rail>
       )}
@@ -104,10 +105,11 @@ function SearchInner() {
       {!searched && sug?.spotify === "available" && (
         <p className="muted"><a href="/settings/spotify">Link Spotify</a> to tune these picks to your listening.</p>
       )}
+      {!searched && sug?.relink && <RelinkNote />}
       {!searched && sug?.because && (
         <Rail label={`Because you posted ${sug.because.artist}`}>
           {sug.because.songs.map((s) => (
-            <Tile key={s.id} track={s}><button type="button" onClick={() => choose(s)}>Pick</button></Tile>
+            <Tile key={s.id} track={s}><ReasonChip reason={s.reason} /><button type="button" onClick={() => choose(s)}>Pick</button></Tile>
           ))}
         </Rail>
       )}
@@ -115,6 +117,7 @@ function SearchInner() {
         {results.map((s) => (
           <li key={s.id}>
             <Tile track={s}>
+              {s.sources && <span className="meta source-tag">{s.sources.join(" + ")}</span>}
               <div className="post-it">
                 <EmojiInput
                   maxLength={280}

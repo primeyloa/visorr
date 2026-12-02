@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { genreCounts, loadHybrid } from "@/lib/genre-lab/data";
 import { Rail, Tile } from "@/components/media";
 import { getMe } from "@/lib/profile/data";
+import { ReasonChip } from "@/components/picks";
 import { loadLabSuggestions } from "@/lib/suggest/data";
 import { big } from "@/components/art";
 import GenrePair from "./pair";
@@ -34,6 +35,11 @@ export default async function GenreLab({ searchParams }: Props) {
       <form action="/genre/lab" className="stack lab-form">
         <GenrePair genres={genres} a={a} b={b} />
       </form>
+      {ideas && ideas.hot.length > 0 && (
+        <Rail label="Hot in Genre Lab this week">
+          {ideas.hot.map((t) => <Tile key={t.id} track={t}><ReasonChip reason={t.reason} /></Tile>)}
+        </Rail>
+      )}
       {ideas && ideas.pairs.length > 0 && (
         <section className="stack" aria-label="Pairs to try">
           <h2>Pairs to try</h2>

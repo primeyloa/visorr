@@ -314,3 +314,8 @@ button.danger:hover { background: var(--danger); color: #000; transform: none; }
 .seance-info { display: grid; gap: .15rem; min-width: 0; }
 .seance-info .meta { color: var(--ink-3); font-size: .85rem; }
 @media (max-width: 600px) { .seance-row { grid-template-columns: 72px 1fr; } .seance-n { display: none; } .seance-row > div:last-child { grid-column: 1 / -1; } }
+
+/* Smart picks */
+.reason-chip { display: inline-block; max-width: 100%; margin-top: .3rem; padding: .15rem .55rem; border-radius: 999px; background: var(--card, rgba(255,255,255,.06)); border: 1px solid var(--line, rgba(255,255,255,.12)); color: var(--ink-2); font-size: .75rem; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.source-tag { display: block; }
+.relink a { text-decoration: underline; }
