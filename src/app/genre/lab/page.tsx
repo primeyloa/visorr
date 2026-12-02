@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { genreCounts, loadHybrid } from "@/lib/genre-lab/data";
 import { Rail, Tile } from "@/components/media";
+import { getMe } from "@/lib/profile/data";
+import { loadLabSuggestions } from "@/lib/suggest/data";
 import { big } from "@/components/art";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +21,8 @@ export default async function GenreLab({ searchParams }: Props) {
   const genres = await genreCounts();
   const h = a && b ? await loadHybrid(a, b) : null; // throws on DB errors -> 500
   if (a && b && !h) notFound();
+  // Ideas are a bonus: a failure hides them.
+  const ideas = h ? null : await loadLabSuggestions(await getMe()).catch(() => null);
 
   return (
     <div>
@@ -39,6 +43,21 @@ export default async function GenreLab({ searchParams }: Props) {
         </div>
         <button type="submit">Stitch hybrid</button>
       </form>
+      {ideas && ideas.pairs.length > 0 && (
+        <section className="stack" aria-label="Pairs to try">
+          <h2>Pairs to try</h2>
+          {ideas.pairs.map((p) => (
+            <div key={`${p.a}|${p.b}`} className="stack">
+              <p><Link href={`/genre/lab?a=${encodeURIComponent(p.a)}&b=${encodeURIComponent(p.b)}`} className="btn">{p.a} x {p.b}</Link></p>
+              {p.examples.length > 0 && (
+                <Rail label={`Examples for ${p.a} x ${p.b}`}>
+                  {p.examples.map((t) => <Tile key={t.id} track={t}>{t.genre && <span className="meta">{t.genre}</span>}</Tile>)}
+                </Rail>
+              )}
+            </div>
+          ))}
+        </section>
+      )}
       {h && (() => {
         const lead = h.list.find((t) => t.art_url);
         return (

@@ -1,15 +1,16 @@
 "use client";
 
-import { useState } from "react";
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { parseDay } from "@/lib/charts/trend";
-import { Tile } from "@/components/media";
+import { Rail, Tile } from "@/components/media";
 import RoomPicker from "@/components/room-picker";
 import { cleanRoomSlug } from "@/lib/rooms/rules";
 
 type Song = { id: string; title: string; artist: string; album: string; art_url: string; preview_url: string };
+
+type Suggest = { picks: Song[]; because: { artist: string; songs: Song[] } | null; personal: boolean };
 
 export default function Search() {
   return (
@@ -30,6 +31,20 @@ function SearchInner() {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const [searched, setSearched] = useState(false);
+  const [sug, setSug] = useState<Suggest | null>(null);
+
+  // Suggestions are a bonus: any failure just shows nothing.
+  useEffect(() => {
+    fetch("/api/suggest").then((r) => r.json()).then(setSug).catch(() => {});
+  }, []);
+
+  function choose(song: Song) {
+    setResults([song]);
+    setQ(`${song.title} ${song.artist}`);
+    setSearched(true);
+    setMsg("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   async function search(e: React.FormEvent) {
     e.preventDefault();
@@ -70,6 +85,20 @@ function SearchInner() {
       <RoomPicker value={room} onChange={setRoom} />
       {msg && <p className="error">{msg}</p>}
       {searched && !msg && results.length === 0 && <div className="empty"><p>No results. Try another search.</p></div>}
+      {!searched && sug && sug.picks.length > 0 && (
+        <Rail label={sug.personal ? "Picked for you" : "Popular right now"}>
+          {sug.picks.map((s) => (
+            <Tile key={s.id} track={s}><button type="button" onClick={() => choose(s)}>Pick</button></Tile>
+          ))}
+        </Rail>
+      )}
+      {!searched && sug?.because && (
+        <Rail label={`Because you posted ${sug.because.artist}`}>
+          {sug.because.songs.map((s) => (
+            <Tile key={s.id} track={s}><button type="button" onClick={() => choose(s)}>Pick</button></Tile>
+          ))}
+        </Rail>
+      )}
       <ul className="posts">
         {results.map((s) => (
           <li key={s.id}>
