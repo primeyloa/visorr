@@ -8,7 +8,7 @@ export async function loadSocial(ids: string[]): Promise<Record<string, Social>>
   const { data: { user } } = await supabase.auth.getUser();
   const { data, error } = await supabase.rpc("story_social", { p_ids: ids });
   if (error) throw new Error(error.message);
-  const admin = user ? await viewerIsAdmin(supabase, user.id) : false;
+  const admin = user ? await viewerIsAdmin(supabase) : false;
   const out: Record<string, Social> = {};
   for (const id of ids) out[id] = { counts: {}, comments: 0, mine: null, signedIn: !!user, admin };
   for (const r of (data ?? []) as { story_id: string; kind: string | null; n: number; comments: number }[]) {

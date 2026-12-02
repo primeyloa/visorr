@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
   if (cur?.username) {
     const renaming = username !== cur.username;
     if (renaming) {
-      const st = renameStatus(cur.username, cur.username_changed_at, new Date(), await viewerIsAdmin(supabase, user.id));
+      const st = renameStatus(cur.username, cur.username_changed_at, new Date(), await viewerIsAdmin(supabase));
       if (!st.allowed) return NextResponse.json({ error: waitMsg(st.nextAt), next_change_at: st.nextAt.toISOString() }, { status: 429 });
     }
     const patch: Record<string, unknown> = {};

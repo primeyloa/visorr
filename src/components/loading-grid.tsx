@@ -1,5 +1,5 @@
 // Shown while a page's data loads: the shape of a cover grid, not a spinner.
-export default function Loading() {
+export default function LoadingGrid() {
   return (
     <div aria-busy="true" aria-label="Loading">
       <div className="sk sk-title" />

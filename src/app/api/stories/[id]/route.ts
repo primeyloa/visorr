@@ -14,7 +14,7 @@ export async function DELETE(_request: NextRequest, ctx: { params: Promise<{ id:
   if (!user) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
 
   let q = supabase.from("stories").delete().eq("id", id);
-  if (!(await viewerIsAdmin(supabase, user.id))) q = q.eq("user_id", user.id);
+  if (!(await viewerIsAdmin(supabase))) q = q.eq("user_id", user.id);
   const { data, error } = await q.select("id");
   if (error) {
     console.error("story delete failed", error);
