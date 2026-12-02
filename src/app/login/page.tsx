@@ -23,6 +23,7 @@ export default function Login() {
       <input type="email" aria-label="Email" required placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
       <button>Send magic link</button>
       <p className="muted">{msg}</p>
+      <p className="muted">No password. By continuing you agree to the <a href="/terms">Terms</a> and <a href="/privacy">Privacy</a>.</p>
     </form>
   );
 }
