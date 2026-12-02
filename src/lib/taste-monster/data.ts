@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { monsterName, stitchMix } from "./mix";
 import { rankMatches, type Candidate, type Match } from "./matches";
+import { sharableSongs } from "@/lib/suggest/rank";
 import { tasteScore, type Track } from "./score";
 
 export type MixTrack = Track & { art_url: string | null; preview_url: string | null };
@@ -62,4 +63,11 @@ export async function loadBestMatches(username: string, limit = 5): Promise<Best
     songs: (r.songs ?? []).map((x) => ({ id: x.id, title: x.id, artist: x.artist, genre: x.genre })),
   }));
   return { count: mine.length, matches: rankMatches(tasteScore, mine, cands, limit) };
+}
+
+/** Songs `other` has that `me` has not posted, closest to my taste first. Throws on database errors. */
+export async function loadSharable(me: string, other: string, limit = 6): Promise<MixTrack[]> {
+  const [mine, theirs] = await Promise.all([songsOf(me), songsOf(other)]);
+  const pick = sharableSongs(mine, theirs, limit).map((p) => theirs.find((t) => t.id === p.id)!);
+  return Promise.all(pick.map(freshPreview));
 }
