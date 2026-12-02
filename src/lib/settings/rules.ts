@@ -4,7 +4,7 @@
 export const SETTING_KEYS = [
   "notify_follow", "notify_reaction", "notify_comment", "notify_reply",
   "hide_wrapped", "hide_dna", "hide_from_monster",
-  "suggest_personal", "suggest_spotify",
+  "suggest_personal", "suggest_spotify", "suggest_searches",
 ] as const;
 export type SettingKey = (typeof SETTING_KEYS)[number];
 export type Settings = Record<SettingKey, boolean>;
@@ -12,7 +12,7 @@ export type Settings = Record<SettingKey, boolean>;
 export const DEFAULT_SETTINGS: Settings = {
   notify_follow: true, notify_reaction: true, notify_comment: true, notify_reply: true,
   hide_wrapped: false, hide_dna: false, hide_from_monster: false,
-  suggest_personal: true, suggest_spotify: true,
+  suggest_personal: true, suggest_spotify: true, suggest_searches: true,
 };
 
 /** A stored row (or nothing) to a full Settings object. Anything that is not a real boolean falls back to the default. */

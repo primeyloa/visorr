@@ -49,7 +49,7 @@ export async function whoAmI(access: string): Promise<{ id: string; name: string
 // Small per-instance caches. They only save calls; a cold start just refetches.
 const access = new Map<string, { token: string; until: number }>();
 const top = new Map<string, { at: number; v: SpTaste | null }>();
-const TOP_TTL = 10 * 60 * 1000;
+const TOP_TTL = 6 * 60 * 60 * 1000; // taste changes slowly; fetched lazily, never per page view
 const trim = (m: Map<string, unknown>) => { if (m.size > 200) m.delete(m.keys().next().value!); };
 
 async function accessFor(userId: string): Promise<string | null> {
@@ -77,6 +77,20 @@ async function list<R>(token: string, kind: "artists" | "tracks", limit: number)
   return ((await r.json()) as { items?: R[] }).items ?? [];
 }
 
+/** Recently played tracks. null when Spotify says 403 (the link was made before that scope existed). Other failures give []. */
+async function recentlyPlayed(token: string): Promise<SpTrack[] | null> {
+  try {
+    const r = await fetch("https://api.spotify.com/v1/me/player/recently-played?limit=30", {
+      headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(T), cache: "no-store",
+    });
+    if (r.status === 403) return null;
+    if (!r.ok) return [];
+    return ((await r.json()) as { items?: { track?: SpTrack }[] }).items?.map((i) => i.track).filter((x): x is SpTrack => !!x) ?? [];
+  } catch {
+    return [];
+  }
+}
+
 /** The signed-in user's top artists and tracks. null when not linked, not set up, or Spotify fails. Never throws. */
 export async function spotifyTop(userId: string): Promise<SpTaste | null> {
   const hit = top.get(userId);
@@ -85,8 +99,8 @@ export async function spotifyTop(userId: string): Promise<SpTaste | null> {
   try {
     const token = await accessFor(userId);
     if (token) {
-      const [a, t] = await Promise.all([list<SpArtist>(token, "artists", 30), list<SpTrack>(token, "tracks", 30)]);
-      v = mapTop(a, t);
+      const [a, t, r] = await Promise.all([list<SpArtist>(token, "artists", 30), list<SpTrack>(token, "tracks", 30), recentlyPlayed(token)]);
+      v = mapTop(a, t, r);
     }
   } catch (e) {
     console.error("spotify top failed", e);

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import DnaBars from "@/components/dna-bars";
+import { ForYouRail } from "@/components/picks";
 import HomeExtras from "@/components/home-extras";
 import { Cover, Rail, Tile } from "@/components/media";
 import { big } from "@/components/art";
@@ -36,6 +37,7 @@ export default async function Home() {
             {stories.slice(0, 20).map((s) => <Tile key={s.id} track={s} />)}
           </Rail>
         )}
+        <ForYouRail />
         <HomeExtras />
         <DnaBars genres={stories.map((s) => s.genre)} />
       </>

@@ -109,7 +109,9 @@ export default async function Settings() {
             <Toggles initial={settings} items={[
               { key: "suggest_personal", label: "Use my posts and likes to pick songs for me" },
               { key: "suggest_spotify", label: "Use my Spotify taste too", hint: "(needs Spotify linked)" },
+              { key: "suggest_searches", label: "Use my searches for picks", hint: "(your last 200 searches, only you can see them)" },
             ]} />
+            <p className="muted">Saved searches are included in your data export and removed when you delete your content.</p>
             <SuggestReset />
           </section>
 

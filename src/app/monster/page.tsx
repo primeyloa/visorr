@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getMe } from "@/lib/profile/data";
 import { loadBestMatches, loadSharable, type BestMatches, type MixTrack } from "@/lib/taste-monster/data";
+import { ForYouRail } from "@/components/picks";
 import { Rail, Tile } from "@/components/media";
 import MonsterPicker from "./picker";
 import s from "./monster.module.css";
@@ -56,6 +57,7 @@ export default async function MonsterIndex() {
           {share.map((t) => <Tile key={t.id} track={t}>{t.genre && <span className="meta">{t.genre}</span>}</Tile>)}
         </Rail>
       )}
+      {me.state === "ready" && <ForYouRail label="New songs for your monster" />}
       {me.state === "ready" && <p><Link href={`/u/${me.username}/wrapped`}>See your Wrapped</Link></p>}
       {me.state === "new" && <p className="muted"><Link href="/welcome">Pick a username</Link> to see your best matches.</p>}
     </div>

@@ -37,7 +37,10 @@ test("mapTop: songs, genres, skips malformed rows", () => {
   assert.equal(out.songs[1].genre, "afrobeats");
   assert.equal(out.songs[1].art_url, "u2");
   assert.deepEqual(out.genres, ["afrobeats", "afro fusion"]);
-  assert.deepEqual(mapTop(), { songs: [], genres: [], artists: [], tracks: [] });
+  assert.deepEqual(mapTop(), { songs: [], recent: [], relink: false, genres: [], artists: [], tracks: [] });
+  assert.equal(mapTop([], [], null).relink, true);
+  const r = mapTop([], [], [{ id: "r1", name: "Recent", artists: [{ name: "Tems" }] }, { id: "", name: "bad" }]);
+  assert.deepEqual(r.recent.map((s) => s.artist), ["Tems"]);
 });
 
 test("notice: known codes map, unknown is null", () => {

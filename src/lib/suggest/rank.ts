@@ -11,6 +11,10 @@ export type Taste = {
   liked: Song[]; // songs on stories they reacted to
   follows: Song[]; // songs posted by people they follow
   favGenres: string[]; // picked at /welcome
+  // Extra signals for the reason engine. Absent in older callers.
+  followed?: { name: string; songs: Song[] }[]; // who they follow, with that person's songs
+  searches?: string[]; // recent in-app searches, newest first (empty when the switch is off)
+  spotify?: { artists: string[]; recent: string[]; relink: boolean } | null; // top artists, recently played artists
 };
 
 const norm = (s: string) => s.trim().toLowerCase();

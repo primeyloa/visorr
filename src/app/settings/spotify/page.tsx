@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, CircleAlert, CircleCheck, Check, Info, X } from "lucide-react";
 import { getMe } from "@/lib/profile/data";
-import { linkState } from "@/lib/spotify/api";
+import { linkState, spotifyTop } from "@/lib/spotify/api";
 import { notice } from "@/lib/spotify/pure";
 import SpotifyLink from "../profile/spotify-link";
 
@@ -18,7 +18,7 @@ const HELP: Record<string, string> = {
   unset: "The owner has not switched Spotify on for this site yet. Nothing is wrong with your account.",
 };
 
-const DOES = ["Reads your top artists and top tracks", "Tunes the songs we suggest to you", "Shows your top artists on your own profile"];
+const DOES = ["Reads your top artists, top tracks and recently played songs (read-only)", "Tunes the songs we suggest to you", "Shows your top artists on your own profile"];
 const DOES_NOT = ["Post, like or follow for you", "Touch your playlists or playback", "Share your Spotify taste with anyone else", "Put your Spotify login in your browser (tokens stay on the server)"];
 
 export default async function SpotifyPage({ searchParams }: { searchParams: Promise<{ spotify?: string }> }) {
@@ -29,10 +29,11 @@ export default async function SpotifyPage({ searchParams }: { searchParams: Prom
 
   const [sp, { spotify }] = await Promise.all([linkState(), searchParams]);
   const n = notice(spotify);
+  const relink = sp.linked && (await spotifyTop(me.id))?.relink === true; // lazy: cached for 6 hours
   const step = sp.linked ? 4 : 1;
   const steps = [
     ["Press Link Spotify", "You go to Spotify's own page."],
-    ["Say yes on Spotify", "We ask for one thing: to read your top artists and tracks."],
+    ["Say yes on Spotify", "We ask to read your top artists, tracks and recent plays."],
     ["Come back here", "You land on this page and see your name below."],
   ];
 
@@ -45,6 +46,16 @@ export default async function SpotifyPage({ searchParams }: { searchParams: Prom
         <div className={`banner ${n.tone}`} role="status">
           {n.tone === "ok" ? <CircleCheck aria-hidden="true" /> : <CircleAlert aria-hidden="true" />}
           <div><strong>{n.text}</strong>{n.tone === "bad" && spotify && HELP[spotify] && <p>{HELP[spotify]}</p>}</div>
+        </div>
+      )}
+
+      {relink && (
+        <div className="banner bad" role="status">
+          <CircleAlert aria-hidden="true" />
+          <div>
+            <strong>Re-link to improve picks</strong>
+            <p>Your link was made before we asked to read what you played recently. It takes one tap and adds read-only access. <a href="/api/spotify/login">Re-link Spotify</a></p>
+          </div>
         </div>
       )}
 
