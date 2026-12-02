@@ -22,7 +22,7 @@ export default async function Image({ params }: { params: Promise<{ username: st
   );
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 56, background: "linear-gradient(135deg,#7c3aed,#db2777 85%)", color: "#fff", fontFamily: "sans-serif" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 56, background: "#000", color: "#fff", fontFamily: "sans-serif" }}>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 36, fontWeight: 800 }}>
           <div style={{ display: "flex" }}>Visorr Wrapped</div>
           <div style={{ display: "flex", opacity: 0.9 }}>{`@${username}`}</div>

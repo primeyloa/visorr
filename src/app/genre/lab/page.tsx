@@ -66,7 +66,7 @@ export default async function GenreLab({ searchParams }: Props) {
               <div>
                 <p className="who">{a} x {b}</p>
                 <h2>{h.name}</h2>
-                <p className="muted">{h.shared.length ? `Shared artists: ${h.shared.join(", ")}` : "No shared artists"}</p>
+                <div className="shared"><span className="muted">Shared artists</span>{h.shared.length ? <ul className="shared-chips">{h.shared.map((n) => <li key={n}>{n}</li>)}</ul> : <span className="muted">none yet</span>}</div>
                 <Link href={`/rooms?name=${encodeURIComponent(h.name.slice(0, 40))}#start`} className="btn">Start a room</Link>
               </div>
             </section>

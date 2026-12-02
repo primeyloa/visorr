@@ -14,7 +14,7 @@ export default async function Charts() {
   if (songs.length === 0) {
     return (
       <div>
-        <h1>Weekly charts</h1>
+        <h1 className="charts-h1">Weekly charts</h1>
         <div className="empty">
           <p>No songs posted this week yet. Be the first on the chart.</p>
           <Link href="/search" className="btn">Post a song</Link>
@@ -24,7 +24,7 @@ export default async function Charts() {
   }
   return (
     <div>
-      <h1>Weekly charts</h1>
+      <h1 className="charts-h1">Weekly charts</h1>
       <p className="muted">The last 7 days. ▲ means it climbed since the week before.</p>
       <h2>Top songs</h2>
       <ol className={`grid ${s.grid}`}>

@@ -9,3 +9,7 @@
 .person { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 .9rem 0 .5rem; border-radius: 999px; background: var(--s1); color: var(--ink); text-decoration: none; }
 .hero { display: grid; gap: 1rem; padding: clamp(1.5rem, 5vw, 3rem); min-height: 280px; align-content: end; margin-bottom: 1rem; }
 .hero h1 { margin: 0; overflow-wrap: anywhere; }
+
+/* phone: two per row so one room is not a whole screen */
+@media (max-width: 599px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem .75rem; } .name { overflow-wrap: anywhere; } }
+.start h2 { margin-bottom: 1rem; }

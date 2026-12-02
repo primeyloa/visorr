@@ -384,3 +384,18 @@ button.danger svg { width: 16px; height: 16px; }
 /* Admin lists: rows were bare flat rectangles with no padding */
 .stack > li.glass.row { padding: 14px 18px; gap: 12px; border-radius: 14px; list-style: none; }
 .stack:has(> li.glass.row) { padding: 0; margin: 0; gap: 10px; list-style: none; }
+
+/* visual pass 3 */
+.home-hero h1 { font-size: clamp(2.8rem, 5.6vw, 5.2rem); line-height: .9; margin-bottom: 1.25rem; }
+@media (max-width: 899px) { .home-hero h1 { font-size: clamp(2.8rem, 13vw, 4.5rem); } }
+.home-hero .lede { margin-bottom: 1.5rem; }
+.charts-h1 { margin-bottom: .5rem; }
+.charts-h1 + p { margin: 0 0 2.5rem; }
+.charts-h1 ~ h2 { margin: 2.5rem 0 1.25rem; }
+.charts-h1 ~ ol { gap: 1.75rem 1.25rem; }
+.charts-h1 ~ ol:last-of-type { gap: .75rem; }
+.shared { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .75rem; margin: 0 0 1.5rem; }
+.shared-chips { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; margin: 0; padding: 0; }
+.shared-chips li { padding: .4rem .9rem; border-radius: 999px; background: rgba(255,255,255,.14); font-weight: 600; font-size: .9rem; }
+.charts-link { display: inline-flex; align-items: center; gap: .5rem; margin-top: .5rem; }
+
