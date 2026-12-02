@@ -2,11 +2,14 @@ import { redirect } from "next/navigation";
 import { getMe } from "@/lib/profile/data";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, renameStatus } from "@/lib/profile/rename";
+import { linkState } from "@/lib/spotify/api";
+import { notice } from "@/lib/spotify/pure";
 import RenameForm from "./form";
+import SpotifyLink from "./spotify-link";
 
 export const dynamic = "force-dynamic";
 
-export default async function EditProfile() {
+export default async function EditProfile({ searchParams }: { searchParams: Promise<{ spotify?: string }> }) {
   const me = await getMe();
   if (me.state === "out") redirect("/login");
   if (me.state === "new") redirect("/welcome");
@@ -19,5 +22,11 @@ export default async function EditProfile() {
     return <div className="error">Could not load your profile. Refresh to try again.</div>;
   }
   const st = renameStatus(me.username, data?.username_changed_at, new Date(), me.isAdmin);
-  return <RenameForm current={me.username} lockedUntil={st.allowed ? null : formatDate(st.nextAt)} />;
+  const [sp, { spotify }] = await Promise.all([linkState(), searchParams]);
+  return (
+    <div className="stack">
+      <RenameForm current={me.username} lockedUntil={st.allowed ? null : formatDate(st.nextAt)} />
+      <SpotifyLink setup={sp.setup} linked={sp.linked} name={sp.name} notice={notice(spotify)} />
+    </div>
+  );
 }

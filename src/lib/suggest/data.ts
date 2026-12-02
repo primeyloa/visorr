@@ -3,12 +3,14 @@ import type { Me } from "@/lib/profile/data";
 import { artistId, artistTop, chart, deezerGenreId, relatedArtists } from "./deezer";
 import { freshPreview, genreCounts, genreTopSongs } from "@/lib/genre-lab/data";
 import { dnaBars } from "@/lib/profile/dna";
+import { linkState, spotifyTop } from "@/lib/spotify/api";
 import { artistWeights, genrePairs, pickForYou, type Group, type Song, type Taste } from "./rank";
 
 export type Suggestions = {
   picks: Song[]; // "Picked for you" (or the chart when signed out / no taste yet)
   because: { artist: string; songs: Song[] } | null; // "Because you posted <artist>"
   personal: boolean;
+  spotify?: "linked" | "available"; // absent when Spotify is not set up or the viewer is signed out
 };
 
 type SongRow = { title: string; artist: string; genre: string | null; art_url: string | null; preview_url: string | null; id: string };
@@ -19,10 +21,10 @@ const toSong = (r: SongRow | null): Song | null =>
 const cols = "songs(id,title,artist,genre,art_url,preview_url)";
 const compact = (l: (Song | null)[]) => l.filter((s): s is Song => !!s);
 
-/** Extension point: a linked streaming account (Spotify, Apple Music) would add songs here.
- *  Not built: Spotify needs the owner's app keys. Each source returns songs, newest first. */
+/** Extension point: a linked streaming account adds songs here. Each source returns songs, best first. */
 export type ExtraSource = (userId: string) => Promise<Song[]>;
-export const extraSources: ExtraSource[] = [];
+const spotifySongs: ExtraSource = async (id) => ((await spotifyTop(id))?.songs ?? []) as Song[];
+export const extraSources: ExtraSource[] = [spotifySongs];
 
 /** The viewer's own taste, read through their own session (RLS). A failed read counts as empty. */
 export async function loadTaste(userId: string): Promise<Taste> {
@@ -40,11 +42,12 @@ export async function loadTaste(userId: string): Promise<Taste> {
   const rows = (d: unknown) => ((d ?? []) as Joined[]).map((r) => toSong(one(r.songs)));
   const liked = ((react.data ?? []) as { stories: Joined | Joined[] | null }[]).map((r) => toSong(one(one(r.stories)?.songs ?? null)));
   const extra = (await Promise.all(extraSources.map((f) => f(userId).catch(() => [] as Song[])))).flat();
+  const spGenres = [...new Set(((await spotifyTop(userId))?.genres ?? []).map((g) => g.toLowerCase()))].slice(0, 6);
   return {
     stories: compact(rows(mine.data)),
     liked: compact(liked),
     follows: compact([...rows(theirs.data), ...extra]),
-    favGenres: ((prof.data as { fav_genres?: string[] } | null)?.fav_genres ?? []),
+    favGenres: [...new Set([...((prof.data as { fav_genres?: string[] } | null)?.fav_genres ?? []), ...spGenres])],
   };
 }
 
@@ -59,6 +62,12 @@ async function nearArtist(name: string): Promise<{ own: Song[]; related: Song[] 
 
 /** Never throws: any failure gives the chart, or an empty list when Deezer is down. */
 export async function loadSuggestions(me: Me, limit = 6): Promise<Suggestions> {
+  if (me.state !== "ready") return suggest(me, limit);
+  const [out, sp] = await Promise.all([suggest(me, limit), linkState()]);
+  return sp.setup ? { ...out, spotify: sp.linked ? "linked" : "available" } : out;
+}
+
+async function suggest(me: Me, limit: number): Promise<Suggestions> {
   const fallback = async (): Promise<Suggestions> => ({ picks: (await chart(0, limit * 2)).slice(0, limit), because: null, personal: false });
   if (me.state !== "ready") return fallback();
   try {

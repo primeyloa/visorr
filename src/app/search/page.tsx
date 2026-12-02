@@ -10,7 +10,7 @@ import { cleanRoomSlug } from "@/lib/rooms/rules";
 
 type Song = { id: string; title: string; artist: string; album: string; art_url: string; preview_url: string };
 
-type Suggest = { picks: Song[]; because: { artist: string; songs: Song[] } | null; personal: boolean };
+type Suggest = { picks: Song[]; because: { artist: string; songs: Song[] } | null; personal: boolean; spotify?: "linked" | "available" };
 
 export default function Search() {
   return (
@@ -91,6 +91,9 @@ function SearchInner() {
             <Tile key={s.id} track={s}><button type="button" onClick={() => choose(s)}>Pick</button></Tile>
           ))}
         </Rail>
+      )}
+      {!searched && sug?.spotify === "available" && (
+        <p className="muted"><a href="/settings/profile">Link Spotify</a> to tune these picks to your listening.</p>
       )}
       {!searched && sug?.because && (
         <Rail label={`Because you posted ${sug.because.artist}`}>

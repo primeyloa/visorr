@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import DeleteStory from "@/components/delete-story";
 import DnaBars from "@/components/dna-bars";
 import ProfileActions from "@/components/profile-actions";
+import SpotifyBlock from "@/components/spotify-block";
 import StoryFooter from "@/components/story-footer";
 import { Tile } from "@/components/media";
 import { big } from "@/components/art";
@@ -56,6 +57,8 @@ export default async function Profile({ params }: { params: Promise<{ username: 
         </div>
         <div className="glass dna-panel"><DnaBars genres={stories.map((s) => s.genre)} /></div>
       </section>
+
+      {mine && me.state === "ready" && <SpotifyBlock userId={me.id} />}
 
       <h2>Stories</h2>
       {stories.length === 0 ? (
