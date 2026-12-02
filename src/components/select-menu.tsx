@@ -75,6 +75,14 @@ export default function SelectMenu({
     return () => { window.removeEventListener("resize", measure); window.removeEventListener("scroll", measure, true); };
   }, [open, measure]);
 
+  // Lock page scroll while the phone sheet is open. Released on close and unmount.
+  useEffect(() => {
+    if (!open || !window.matchMedia("(max-width: 719px)").matches) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, [open]);
+
   // Close on outside press.
   useEffect(() => {
     if (!open) return;

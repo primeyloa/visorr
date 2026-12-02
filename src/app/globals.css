@@ -59,7 +59,7 @@ button:disabled { opacity: .45; cursor: default; transform: none; }
 .btn.ghost:hover { background: var(--s3); color: var(--ink); }
 .row { display: flex; gap: .5rem; flex-wrap: wrap; }
 .row input { flex: 1 1 12rem; }
-.stack { display: grid; gap: .75rem; }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
 
 /* covers: the picture is the button */
 .cover { position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; border-radius: var(--r); overflow: hidden; background: var(--s2); color: var(--ink); }
