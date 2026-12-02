@@ -11,7 +11,7 @@ export default async function SpotifyPage() {
   const me = await getMe();
   const sp = me.state === "ready" ? await linkState() : null;
   return (
-    <div>
+    <div className="sp-page">
       <header className="page-head"><h1>Spotify</h1><p className="muted">Search songs, albums and playlists. Play them here or in Spotify.</p></header>
       {me.state === "out" ? (
         <div className="empty"><p>Log in to search Spotify.</p><Link href="/login" className="btn">Log in</Link></div>
