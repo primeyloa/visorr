@@ -1,5 +1,6 @@
 import { createClient as createAnon } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { isAdminFlag, missingAdminColumn } from "@/lib/admin/rules";
 
 export { USERNAME_RE, GENRES, COLORS } from "./constants";
 
@@ -49,18 +50,22 @@ export type Me =
   | { state: "out" }
   | { state: "error" }
   | { state: "new"; id: string } // signed in, no username yet
-  | { state: "ready"; id: string; username: string; color: string };
+  | { state: "ready"; id: string; username: string; color: string; isAdmin: boolean };
 
 /** The signed-in viewer. "error" means the profile could not be read: callers must not redirect on it. */
 export async function getMe(): Promise<Me> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { state: "out" };
-  const { data, error } = await supabase.from("profiles").select("username, color").eq("id", user.id).maybeSingle();
+  let { data, error } = await supabase.from("profiles").select("username, color, is_admin").eq("id", user.id).maybeSingle();
+  if (missingAdminColumn(error)) {
+    // Migration 0012 not run yet: read without the admin flag.
+    ({ data, error } = await supabase.from("profiles").select("username, color").eq("id", user.id).maybeSingle());
+  }
   if (error) {
     console.error("profile read failed", error);
     return { state: "error" };
   }
   if (!data?.username) return { state: "new", id: user.id };
-  return { state: "ready", id: user.id, username: data.username, color: data.color ?? "#a78bfa" };
+  return { state: "ready", id: user.id, username: data.username, color: data.color ?? "#a78bfa", isAdmin: isAdminFlag((data as { is_admin?: unknown }).is_admin) };
 }

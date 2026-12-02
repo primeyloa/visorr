@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { showRemove } from "@/lib/admin/rules";
 import { MAX_COMMENT } from "@/lib/social/constants";
 import s from "./social.module.css";
 
@@ -18,6 +19,7 @@ function ago(iso: string) {
 /** Comments for one Story with one reply level. Loads when opened. */
 export default function Comments({ storyId, signedIn, onCount }: { storyId: string; signedIn: boolean; onCount: (n: number) => void }) {
   const [list, setList] = useState<C[] | null>(null);
+  const [admin, setAdmin] = useState(false);
   const [text, setText] = useState("");
   const [replyTo, setReplyTo] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -31,8 +33,9 @@ export default function Comments({ storyId, signedIn, onCount }: { storyId: stri
     let live = true;
     fetch(`/api/comments?story_id=${storyId}`)
       .then((res) => (res.ok ? res.json() : Promise.reject()))
-      .then((d: { comments: C[] }) => {
+      .then((d: { comments: C[]; admin?: boolean }) => {
         if (!live) return;
+        setAdmin(d.admin === true);
         setList(d.comments);
         onCount(d.comments.length);
       })
@@ -69,7 +72,7 @@ export default function Comments({ storyId, signedIn, onCount }: { storyId: stri
   }
 
   async function remove(id: string) {
-    if (!confirm("Delete this comment?")) return;
+    if (!confirm(admin ? "Remove this comment?" : "Delete this comment?")) return;
     setError("");
     const res = await fetch(`/api/comments?id=${id}`, { method: "DELETE" });
     if (!res.ok) return setError("Could not delete.");
@@ -97,6 +100,7 @@ export default function Comments({ storyId, signedIn, onCount }: { storyId: stri
         <div className={s.acts}>
           {canReply && <button type="button" className={s.link} onClick={() => setReplyTo(replyTo === c.id ? null : c.id)}>Reply</button>}
           {c.mine && <button type="button" className={s.link} onClick={() => remove(c.id)}>Delete</button>}
+          {showRemove(admin, c.mine) && <button type="button" className={s.link} onClick={() => remove(c.id)}>Remove</button>}
         </div>
         {canReply && repliesOf(c.id).length > 0 && <ul className={s.replies}>{repliesOf(c.id).map((r) => one(r, false))}</ul>}
       </div>

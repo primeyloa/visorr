@@ -18,6 +18,6 @@ export default async function EditProfile() {
     console.error("rename status read failed", error);
     return <div className="error">Could not load your profile. Refresh to try again.</div>;
   }
-  const st = renameStatus(me.username, data?.username_changed_at);
+  const st = renameStatus(me.username, data?.username_changed_at, new Date(), me.isAdmin);
   return <RenameForm current={me.username} lockedUntil={st.allowed ? null : formatDate(st.nextAt)} />;
 }
