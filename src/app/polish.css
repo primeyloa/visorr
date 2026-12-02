@@ -277,8 +277,8 @@ button.danger svg { width: 16px; height: 16px; }
 }
 
 /* ---- Play in Spotify: mark only, grows into a label ---- */
-.spl { --g: #1db954; display: inline-flex; align-items: center; justify-self: start; gap: 0; margin-top: .4rem; padding: 3px; min-height: 28px; border-radius: 999px; color: var(--g); background: var(--s2); border: 1px solid var(--s3); font-size: .8rem; font-weight: 600; position: relative; text-decoration: none; }
-.spl::after { content: ""; position: absolute; inset: -8px; } /* 44px tap area */
+.spl { --g: #1db954; display: inline-flex; align-items: center; justify-self: start; gap: 0; margin: .4rem 0 .6rem; padding: 3px; min-height: 28px; border-radius: 999px; color: var(--g); background: var(--s2); border: 1px solid var(--s3); font-size: .8rem; font-weight: 600; position: relative; text-decoration: none; }
+.spl::after { content: ""; position: absolute; inset: -8px -8px -2px; } /* tap area grows up and sideways, barely down, so it never reaches a button below */
 .spl svg { flex: none; display: block; }
 .spl-t { max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; color: var(--ink); transition: max-width .35s var(--ease), opacity .25s, margin .35s var(--ease); }
 .spl:hover, .spl:focus-visible, .spl.peek { border-color: var(--g); color: var(--g); }
@@ -294,6 +294,7 @@ button.danger svg { width: 16px; height: 16px; }
 .spx .tab:hover { color: var(--ink); transform: none; }
 .spx .tab.on:hover { color: var(--signal-ink); }
 .spx-h { margin: 1rem 0 .25rem; }
+.sp-page .page-head + .empty { padding-top: .5rem; }
 .spl-list { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .5rem; }
 .spr { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: .5rem .9rem; align-items: center; padding: .6rem; background: var(--s1); border: 1px solid var(--s3); border-radius: 14px; }
 .spr img, .spr-img { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; background: var(--s2); }
