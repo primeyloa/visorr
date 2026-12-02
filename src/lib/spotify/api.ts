@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { bestMatch, mapItems, type Item, type Kind } from "./play";
+import { shapeSnapshot, isEmpty, type Snapshot } from "./share";
 import { mapTop, redirectUri, type SpArtist, type SpTaste, type SpTrack } from "./pure";
 
 // Server only. Needs SPOTIFY_CLIENT_ID. PKCE needs no client secret.
@@ -69,8 +70,8 @@ async function accessFor(userId: string): Promise<string | null> {
   return t.access_token;
 }
 
-async function list<R>(token: string, kind: "artists" | "tracks", limit: number): Promise<R[]> {
-  const r = await fetch(`https://api.spotify.com/v1/me/top/${kind}?time_range=medium_term&limit=${limit}`, {
+async function list<R>(token: string, kind: "artists" | "tracks", limit: number, range = "medium_term"): Promise<R[]> {
+  const r = await fetch(`https://api.spotify.com/v1/me/top/${kind}?time_range=${range}&limit=${limit}`, {
     headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(T), cache: "no-store",
   });
   if (!r.ok) throw new Error(`spotify ${kind} ${r.status}`);
@@ -111,9 +112,36 @@ export async function spotifyTop(userId: string): Promise<SpTaste | null> {
   return v;
 }
 
+const snaps = new Map<string, { at: number; v: Snapshot | null }>();
+
+/** Top artists, tracks and genres for sharing and for the private card. Long term first, short term when that is empty. null when not linked or Spotify fails. Never throws. */
+export async function spotifySnapshot(userId: string, fresh = false): Promise<Snapshot | null> {
+  const hit = snaps.get(userId);
+  if (!fresh && hit && Date.now() - hit.at < TOP_TTL) return hit.v;
+  let v: Snapshot | null = null;
+  try {
+    const token = await accessFor(userId);
+    if (token) {
+      for (const range of ["long_term", "short_term"]) {
+        const [a, t] = await Promise.all([list<never>(token, "artists", 30, range), list<never>(token, "tracks", 10, range)]);
+        const s = shapeSnapshot(a, t);
+        if (!isEmpty(s)) { v = s; break; }
+      }
+    }
+  } catch (e) {
+    console.error("spotify snapshot failed", e);
+    access.delete(userId);
+    return null; // do not cache a failure
+  }
+  snaps.set(userId, { at: Date.now(), v });
+  trim(snaps);
+  return v;
+}
+
 export function forget(userId: string) {
   access.delete(userId);
   top.delete(userId);
+  snaps.delete(userId);
 }
 
 export type LinkState = { setup: boolean; linked: boolean; name: string | null };
