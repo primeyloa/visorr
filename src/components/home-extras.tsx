@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Trophy } from "lucide-react";
 import PromptCard from "./prompt-card";
 import { getMe, loadStreak } from "@/lib/profile/data";
 import { loadTodayPrompt } from "@/lib/charts/data";
@@ -11,7 +12,7 @@ export default async function HomeExtras() {
   return (
     <>
       {prompt && <PromptCard prompt={prompt} streak={streak} />}
-      <p><Link href="/charts">🏆 See this week&apos;s charts</Link></p>
+      <p><Link href="/charts" className="charts-link"><Trophy size={16} aria-hidden="true" /> See this week&apos;s charts</Link></p>
     </>
   );
 }

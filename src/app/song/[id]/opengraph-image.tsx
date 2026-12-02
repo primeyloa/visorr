@@ -20,7 +20,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   const song = rows[0];
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 56, background: "linear-gradient(135deg,#2a1456,#0b0b10 70%)", color: "#f1f0f7", fontFamily: "sans-serif" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 56, background: "#000", color: "#f1f0f7", fontFamily: "sans-serif" }}>
         <div style={{ display: "flex", fontSize: 36, color: "#a78bfa", fontWeight: 800 }}>Visorr</div>
         <div style={{ display: "flex", alignItems: "center", gap: 48 }}>
           {song?.art_url && <img src={song.art_url} width={300} height={300} alt="" style={{ borderRadius: 24 }} />}
