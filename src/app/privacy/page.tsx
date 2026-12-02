@@ -1,3 +1,5 @@
+import AccessNotice from "@/components/access-notice";
+
 export const metadata = { title: "Privacy | Visorr" };
 
 export default function Privacy() {
@@ -22,8 +24,7 @@ export default function Privacy() {
       <p>In Settings you can download your data and delete your account. Deleting removes your data.</p>
       <h2>Selling</h2>
       <p>We do not sell your data.</p>
-      <h2>Contact</h2>
-      <p>contact: add your email here (placeholder, not a real address yet)</p>
+      <AccessNotice />
     </div>
   );
 }
