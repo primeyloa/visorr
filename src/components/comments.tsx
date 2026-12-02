@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { showRemove } from "@/lib/admin/rules";
 import { MAX_COMMENT } from "@/lib/social/constants";
 import s from "./social.module.css";
+import EmojiInput from "@/components/emoji-input";
 
 type C = { id: string; parent_id: string | null; body: string; created_at: string; mine: boolean; username: string; color: string };
 
@@ -113,7 +114,7 @@ export default function Comments({ storyId, signedIn, onCount }: { storyId: stri
       {tops.length === 0 ? <p className={s.hint}>No comments yet. Say something nice about this song.</p> : <ul className={s.clist}>{tops.map((c) => one(c, true))}</ul>}
       <form className={s.form} onSubmit={post}>
         {replying && <p className={s.hint} style={{ width: "100%" }}>Replying to @{replying.username} <button type="button" className={s.link} onClick={() => setReplyTo(null)}>Cancel</button></p>}
-        <input value={text} onChange={(e) => setText(e.target.value)} maxLength={MAX_COMMENT} placeholder={replying ? "Write a reply" : "Add a comment"} aria-label="Comment" />
+        <EmojiInput value={text} onValue={setText} maxLength={MAX_COMMENT} placeholder={replying ? "Write a reply" : "Add a comment"} aria-label="Comment" />
         <button type="submit" disabled={busy || !text.trim()}>{busy ? "…" : "Post"}</button>
         <span className={s.count}>{text.length}/{MAX_COMMENT}</span>
       </form>

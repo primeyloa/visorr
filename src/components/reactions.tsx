@@ -3,8 +3,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import { applyReaction } from "@/lib/social/react";
-import { EMOJI, KINDS, type Kind, type Social } from "@/lib/social/constants";
+import { Flame, Heart, PartyPopper, Droplet, type LucideIcon } from "lucide-react";
+import { KINDS, type Kind, type Social } from "@/lib/social/constants";
 import s from "./social.module.css";
+
+const ICON: Record<Kind, LucideIcon> = { fire: Flame, heart: Heart, cry: Droplet, dance: PartyPopper };
 
 type Props = {
   storyId: string;
@@ -44,15 +47,16 @@ export default function Reactions({ storyId, social, onChange }: Props) {
       {KINDS.map((k) => {
         const n = social.counts[k] ?? 0;
         const lit = social.mine === k;
+        const Icon = ICON[k];
         const label = `${k} reaction, ${n}`;
         return social.signedIn ? (
           <button key={k} type="button" className={`${s.react} ${lit ? s.lit : ""}`} aria-pressed={lit} aria-label={label} onClick={() => tap(k)}>
-            <span aria-hidden>{EMOJI[k]}</span>
+            <Icon aria-hidden="true" className={s.ico} strokeWidth={2} />
             <span className={s.n}>{n}</span>
           </button>
         ) : (
           <Link key={k} href="/login" className={s.react} aria-label={`${label}. Log in to react`} title="Log in to react">
-            <span aria-hidden>{EMOJI[k]}</span>
+            <Icon aria-hidden="true" className={s.ico} strokeWidth={2} />
             <span className={s.n}>{n}</span>
           </Link>
         );

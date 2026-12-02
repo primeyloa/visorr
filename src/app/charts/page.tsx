@@ -1,3 +1,4 @@
+import Count from "@/components/count";
 import type { Metadata } from "next";
 import Link from "next/link";
 import TrendMark from "@/components/trend-mark";
@@ -32,7 +33,7 @@ export default async function Charts() {
             <Tile track={{ id: r.song_id, title: r.title, artist: r.artist, art_url: r.art_url, preview_url: null }} rank={r.rank} px={500}>
               <span className={s.side}>
                 <TrendMark rank={r.rank} prev={r.prev_rank} />
-                <span>{r.plays} Stor{r.plays === 1 ? "y" : "ies"}</span>
+                <span><Count n={r.plays} /> Stor{r.plays === 1 ? "y" : "ies"}</span>
               </span>
               <Link href={`/song/${r.song_id}`} className={s.sub}>Song page</Link>
             </Tile>
@@ -49,7 +50,7 @@ export default async function Charts() {
             <span className={s.title}>{r.artist}</span>
             <span className={s.side}>
               <TrendMark rank={r.rank} prev={r.prev_rank} />
-              <span>{r.plays} Stor{r.plays === 1 ? "y" : "ies"}</span>
+              <span><Count n={r.plays} /> Stor{r.plays === 1 ? "y" : "ies"}</span>
             </span>
           </li>
         ))}

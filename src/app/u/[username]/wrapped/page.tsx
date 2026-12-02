@@ -1,3 +1,4 @@
+import Count from "@/components/count";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -89,7 +90,7 @@ export default async function WrappedPage({ params, searchParams }: Props) {
                   <img src={c.art} alt="" width={96} height={96} className={s.art} />
                 )}
                 <p className={s.kicker}>{c.kicker}</p>
-                <p className={s.big}>{c.big}</p>
+                <p className={s.big}>{/^\d+$/.test(c.big) ? <Count n={Number(c.big)} /> : c.big}</p>
                 <p className={s.line}>{c.line}</p>
                 <p className={s.step}>{i + 1} / 5</p>
               </section>

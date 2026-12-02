@@ -1,5 +1,6 @@
 "use client";
 
+import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -10,5 +11,5 @@ export default function LogoutButton() {
     router.push("/");
     router.refresh();
   }
-  return <button type="button" className="linkbtn" onClick={out}>Log out</button>;
+  return <button type="button" className="linkbtn" onClick={out}><LogOut aria-hidden="true" />Log out</button>;
 }

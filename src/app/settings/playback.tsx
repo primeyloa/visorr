@@ -16,12 +16,12 @@ export default function PlaybackSettings() {
   }
 
   return (
-    <div className="stack">
-      <label className="row" style={{ alignItems: "center", gap: ".75rem" }}>
-        <input type="checkbox" role="switch" checked={p.autoplay} onChange={() => save({ ...p, autoplay: !p.autoplay })} style={{ flex: "0 0 auto", width: "1.25rem", height: "1.25rem" }} />
-        <span>Play a preview when I open a song page <span className="muted">(this browser only)</span></span>
+    <div className="set-list">
+      <label className="set-row">
+        <span className="set-txt">Play a preview when I open a song page <span className="muted">(this browser only)</span></span>
+        <input type="checkbox" role="switch" className="sw" checked={p.autoplay} onChange={() => save({ ...p, autoplay: !p.autoplay })} />
       </label>
-      <label htmlFor="vol">Default volume: {Math.round(p.volume * 100)}%</label>
+      <label htmlFor="vol" className="set-txt">Default volume: {Math.round(p.volume * 100)}%</label>
       <input id="vol" type="range" min={0} max={100} value={Math.round(p.volume * 100)} onChange={(e) => save({ ...p, volume: Number(e.target.value) / 100 })} />
     </div>
   );

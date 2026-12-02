@@ -81,7 +81,7 @@ export function NowPlaying() {
   return (
     <div className="now glass" role="region" aria-label="Now playing">
       {t.art_url && <img src={big(t.art_url, 120)!} alt="" />}
-      <div className="now-txt"><span className="t">{t.title}</span><span className="a">{t.artist}</span></div>
+      <div className="now-txt"><span className="t">{p.playing && <span className="eq" aria-hidden="true"><i /><i /><i /></span>}{t.title}</span><span className="a">{t.artist}</span></div>
       <button type="button" className="now-btn" onClick={() => toggle(t)} aria-label={p.playing ? "Pause" : "Play"}>
         <Glyph on={p.playing} />
       </button>
