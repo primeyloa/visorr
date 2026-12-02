@@ -25,7 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: NAV_INIT }} />
         <Nav />
         <main>{children}</main>
-        <footer className="muted" style={{ textAlign: "center", padding: "2rem 1rem 6rem", fontSize: "0.85rem" }}>
+        <footer className="muted" style={{ maxWidth: "var(--wide)", margin: "0 auto", padding: "2rem var(--edge) 6rem", fontSize: "0.85rem" }}>
           <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a>
         </footer>
         <NowPlaying />
