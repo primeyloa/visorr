@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Bell as BellIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import s from "./bell.module.css";
@@ -35,7 +36,7 @@ export default function Bell() {
 
   return (
     <Link href="/notifications" className={s.bell} aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}>
-      <span aria-hidden="true">🔔</span>
+      <BellIcon aria-hidden="true" strokeWidth={1.9} />
       {unread > 0 && <span className={s.badge}>{unread > 9 ? "9+" : unread}</span>}
     </Link>
   );

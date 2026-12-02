@@ -1,9 +1,11 @@
 "use client";
 
+import { Headphones, Unlink } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Notice } from "@/lib/spotify/pure";
 
+/** The Link / Unlink control. The page around it owns the heading. */
 export default function SpotifyLink({ setup, linked, name, notice }: { setup: boolean; linked: boolean; name: string | null; notice: Notice | null }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -20,19 +22,19 @@ export default function SpotifyLink({ setup, linked, name, notice }: { setup: bo
   }
 
   return (
-    <section className="stack" aria-label="Spotify">
-      <h2>Spotify</h2>
+    <div className="stack sp-ctl">
       {!setup ? (
-        <p className="muted">Spotify not set up yet.</p>
+        <p className="muted">Spotify is not set up on this site yet.</p>
       ) : linked ? (
-        <div className="row">
-          <span>Linked as {name ?? "Spotify user"}</span>
-          <button type="button" className="danger" onClick={unlink} disabled={busy}>Unlink</button>
+        <div className="sp-on">
+          <span className="ico-badge on"><Headphones aria-hidden="true" strokeWidth={1.9} /></span>
+          <div className="sp-who"><span className="muted">Connected as</span><strong>{name ?? "Spotify user"}</strong></div>
+          <button type="button" className="danger" onClick={unlink} disabled={busy}><Unlink aria-hidden="true" size={16} />{busy ? "Unlinking..." : "Unlink"}</button>
         </div>
       ) : (
-        <div><a className="btn" href="/api/spotify/login">Link Spotify</a></div>
+        <a className="btn big" href="/api/spotify/login"><Headphones aria-hidden="true" size={22} strokeWidth={1.9} />Link Spotify</a>
       )}
       {msg && <p className={msg.tone === "bad" ? "error-text" : "muted"} role="status">{msg.text}</p>}
-    </section>
+    </div>
   );
 }

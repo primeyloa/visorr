@@ -6,11 +6,14 @@ import { linkState } from "@/lib/spotify/api";
 import { notice } from "@/lib/spotify/pure";
 import RenameForm from "./form";
 import Details from "./details";
-import SpotifyLink from "./spotify-link";
+import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
 export default async function EditProfile({ searchParams }: { searchParams: Promise<{ spotify?: string }> }) {
+  const { spotify } = await searchParams;
+  // The Spotify callback still lands here; the Spotify page shows the result.
+  if (notice(spotify)) redirect(`/settings/spotify?spotify=${spotify}`);
   const me = await getMe();
   if (me.state === "out") redirect("/login");
   if (me.state === "new") redirect("/welcome");
@@ -23,12 +26,12 @@ export default async function EditProfile({ searchParams }: { searchParams: Prom
     return <div className="error">Could not load your profile. Refresh to try again.</div>;
   }
   const st = renameStatus(me.username, data?.username_changed_at, new Date(), me.isAdmin);
-  const [sp, { spotify }] = await Promise.all([linkState(), searchParams]);
+  const sp = await linkState();
   return (
     <div className="stack">
       <RenameForm current={me.username} lockedUntil={st.allowed ? null : formatDate(st.nextAt)} />
       <Details username={me.username} color={data?.color ?? me.color} genres={data?.fav_genres ?? []} bio={data?.bio ?? ""} />
-      <SpotifyLink setup={sp.setup} linked={sp.linked} name={sp.name} notice={notice(spotify)} />
+      <section className="card"><h2>Spotify</h2><p className="muted">{sp.linked ? `Linked as ${sp.name ?? "Spotify user"}.` : "Not linked."}</p><p><Link href="/settings/spotify" className="btn ghost">{sp.linked ? "Manage Spotify" : "Set up Spotify"}</Link></p></section>
     </div>
   );
 }

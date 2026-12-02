@@ -7,6 +7,7 @@ import { parseDay } from "@/lib/charts/trend";
 import { Rail, Tile } from "@/components/media";
 import RoomPicker from "@/components/room-picker";
 import { cleanRoomSlug } from "@/lib/rooms/rules";
+import EmojiInput from "@/components/emoji-input";
 
 type Song = { id: string; title: string; artist: string; album: string; art_url: string; preview_url: string };
 
@@ -93,7 +94,7 @@ function SearchInner() {
         </Rail>
       )}
       {!searched && sug?.spotify === "available" && (
-        <p className="muted"><a href="/settings/profile">Link Spotify</a> to tune these picks to your listening.</p>
+        <p className="muted"><a href="/settings/spotify">Link Spotify</a> to tune these picks to your listening.</p>
       )}
       {!searched && sug?.because && (
         <Rail label={`Because you posted ${sug.because.artist}`}>
@@ -107,12 +108,12 @@ function SearchInner() {
           <li key={s.id}>
             <Tile track={s}>
               <div className="post-it">
-                <input
+                <EmojiInput
                   maxLength={280}
                   placeholder="Add a note (optional)"
                   aria-label={`Note for ${s.title}`}
                   value={notes[s.id] ?? ""}
-                  onChange={(e) => setNotes({ ...notes, [s.id]: e.target.value })}
+                  onValue={(v) => setNotes({ ...notes, [s.id]: v })}
                 />
                 <button onClick={() => post(s)}>Post story</button>
               </div>

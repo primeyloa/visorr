@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { cleanRoomName, cleanRoomSlug, slugify } from "@/lib/rooms/rules";
+import EmojiInput from "@/components/emoji-input";
 
 /** "Start a room": name plus a web address. The address follows the name until you edit it. */
 export default function RoomCreate({ initialName = "", signedIn }: { initialName?: string; signedIn: boolean }) {
@@ -39,13 +40,13 @@ export default function RoomCreate({ initialName = "", signedIn }: { initialName
   return (
     <form onSubmit={submit} className="stack">
       <div className="row">
-        <input
+        <EmojiInput
           value={name}
           maxLength={40}
           placeholder="Room name"
           aria-label="Room name"
           required
-          onChange={(e) => { setName(e.target.value); if (!touched) setSlug(slugify(e.target.value)); }}
+          onValue={(v) => { setName(v); if (!touched) setSlug(slugify(v)); }}
         />
         <input
           value={slug}

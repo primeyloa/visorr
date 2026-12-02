@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { COLORS, GENRES } from "@/lib/profile/constants";
+import EmojiInput from "@/components/emoji-input";
 
 /** Colour, favourite genres (up to 5) and bio. The username is sent unchanged, so this never counts as a rename. */
 export default function Details({ username, color, genres, bio }: { username: string; color: string; genres: string[]; bio: string }) {
@@ -48,7 +49,7 @@ export default function Details({ username, color, genres, bio }: { username: st
         ))}
       </div>
       <label htmlFor="bio">Bio ({b.length}/160)</label>
-      <textarea id="bio" value={b} maxLength={160} rows={3} onChange={(e) => setB(e.target.value)} />
+      <EmojiInput multiline id="bio" value={b} maxLength={160} rows={3} onValue={setB} />
       <button disabled={busy}>{busy ? "Saving..." : "Save"}</button>
       {msg && <p className="muted" role="status">{msg}</p>}
     </form>

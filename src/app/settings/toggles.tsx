@@ -26,11 +26,11 @@ export default function Toggles({ items, initial }: { items: ToggleItem[]; initi
   }
 
   return (
-    <div className="stack">
+    <div className="set-list">
       {items.map((it) => (
-        <label key={it.key} className="row" style={{ alignItems: "center", gap: ".75rem" }}>
-          <input type="checkbox" role="switch" checked={vals[it.key]} onChange={() => flip(it.key)} style={{ flex: "0 0 auto", width: "1.25rem", height: "1.25rem" }} />
-          <span>{it.label}{it.hint && <span className="muted"> {it.hint}</span>}</span>
+        <label key={it.key} className="set-row">
+          <span className="set-txt">{it.label}{it.hint && <span className="muted"> {it.hint}</span>}</span>
+          <input type="checkbox" role="switch" className="sw" checked={vals[it.key]} onChange={() => flip(it.key)} />
         </label>
       ))}
       {msg && <p className="error-text" role="alert">{msg}</p>}

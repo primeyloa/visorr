@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { parseDay } from "@/lib/charts/trend";
 import { Tile } from "@/components/media";
 import { createClient } from "@/lib/supabase/client";
+import EmojiInput from "@/components/emoji-input";
 
 type Candidate = { title: string; artist: string; score: number };
 type Song = { id: string; title: string; artist: string; album: string; art_url: string; preview_url: string };
@@ -216,7 +217,7 @@ function HumInner() {
         <div className="posts">
           <Tile track={song}>
           <div className="post-it">
-            <input maxLength={280} placeholder="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
+            <EmojiInput maxLength={280} placeholder="Note (optional)" aria-label="Note" value={note} onValue={setNote} />
             <button onClick={post} disabled={busy}>{busy ? "Posting..." : blob ? "Post Story with my voice" : "Post Story"}</button>
             <button className="btn ghost" onClick={() => { setSong(null); setManual(true); }}>Change song</button>
           </div>
