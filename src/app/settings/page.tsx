@@ -69,11 +69,11 @@ export default async function Settings() {
 
       <section className="glass stack" aria-labelledby="s-privacy">
         <h2 id="s-privacy">Privacy</h2>
-        <p className="muted">You still see your own Wrapped and Taste DNA.</p>
+        <p className="muted">Hiding removes it from your profile page, your Wrapped page and share cards. It is not a full block: your Stories and direct links (such as a Taste Monster link) stay public. You still see your own Wrapped and Taste DNA.</p>
         <Toggles initial={settings} items={[
-          { key: "hide_wrapped", label: "Hide my Wrapped from other people" },
-          { key: "hide_dna", label: "Hide my Taste DNA from other people" },
-          { key: "hide_from_monster", label: "Do not suggest me as a Taste Monster match", hint: "(a direct monster link still works)" },
+          { key: "hide_wrapped", label: "Hide my Wrapped (page and share card)" },
+          { key: "hide_dna", label: "Hide my Taste DNA (profile page and share card)" },
+          { key: "hide_from_monster", label: "Leave me out of Taste Monster matches", hint: "(a direct monster link still works)" },
         ]} />
       </section>
 
