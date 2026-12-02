@@ -197,7 +197,7 @@ audio { width: 100%; height: 40px; color-scheme: dark; }
 .empty p, .error p { margin: 0; font-size: 1.15rem; }
 .error { color: var(--danger); }
 p.error { padding: 1rem 0; }
-form.auth { max-width: 26rem; margin: 3rem 0; }
+.auth { max-width: 26rem; margin: 3rem 0; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
